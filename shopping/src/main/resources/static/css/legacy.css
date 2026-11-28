@@ -14,7 +14,6 @@ body {
     line-height: 1.6;
 }
 label { display: block; font-weight: 700; margin-bottom: 8px; color: #444; }
-input:-webkit-autofill { box-shadow: 0 0 0 1000px #fff inset !important; }
 
 /* ---------- 헤더 카테고리 메뉴 ---------- */
 .nav-root { display: flex; gap: 25px; margin: 0; padding: 0; }
