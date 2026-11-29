@@ -245,6 +245,10 @@ public class ProductService {
                 .toList();
     }
 
+    public long countProducts() {
+        return productRepository.count();
+    }
+
     /**
      * 관리자 - 상품명 검색
      */

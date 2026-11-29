@@ -67,6 +67,10 @@ public class ChatService {
                 .toList();
     }
 
+    public long countChatRooms() {
+        return chatRoomRepository.count();
+    }
+
     public ChatResponse.ChatRoomDTO enterChatRoom(Long chatRoomId) {
         ChatRoom chatRoom = chatRoomRepository.findById(chatRoomId)
                 .orElseThrow(() -> new Exception404("채팅방을 찾을 수 없습니다."));

@@ -39,12 +39,11 @@ public class AdminController {
         List<OwnerResponse.OwnerList> owners = ownerService.ownerList();
         model.addAttribute("recentUsers", recentList);
         model.addAttribute("user", sessionUser);
-        // shortcut: 목록을 통째로 불러와 센다, 데이터가 많아지면 count 쿼리로 바꾸기
-        model.addAttribute("userCount", userService.userList().size());
+        model.addAttribute("userCount", userService.countUsers());
         model.addAttribute("waitOwnerCount", owners.stream().filter(OwnerResponse.OwnerList::isWAIT).count());
         model.addAttribute("waitOwners", owners.stream().filter(OwnerResponse.OwnerList::isWAIT).toList());
-        model.addAttribute("productCount", productService.findAllForAdmin().size());
-        model.addAttribute("chatCount", chatService.findAll().size());
+        model.addAttribute("productCount", productService.countProducts());
+        model.addAttribute("chatCount", chatService.countChatRooms());
         return "user/admin/main";
     }
 
