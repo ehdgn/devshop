@@ -138,6 +138,10 @@ public class UserService {
                 .map(UserResponse.UserList::new).toList();
     }
 
+    public long countUsers() {
+        return userRepository.count();
+    }
+
     public List<UserResponse.UserList> topTenList() {
         List<User> userList = userRepository.findTopUsers(TOP_USERS_COUNT);
 
