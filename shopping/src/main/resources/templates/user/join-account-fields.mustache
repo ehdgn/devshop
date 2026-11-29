@@ -1,0 +1,39 @@
+{{! 회원가입·입점 신청 공통 입력: 아이디·비밀번호·닉네임·이메일 인증·주소. id 는 join-common.js 가 찾는다 }}
+<div class="mp-field">
+    <label for="username">아이디 <em class="req-star">*</em></label>
+    <div class="field-row">
+        <input type="text" id="username" name="username" placeholder="5~12자" autocomplete="username" required>
+        <button type="button" class="btn-line" onclick="usernameCheck()">중복 확인</button>
+    </div>
+    <small id="usernameMsg" aria-live="polite"></small>
+</div>
+
+<div class="mp-field">
+    <label for="password">비밀번호 <em class="req-star">*</em></label>
+    <input type="password" id="password" name="password" placeholder="6~16자" autocomplete="new-password" required>
+    <small>영문·숫자·특수문자 중 2가지 이상 섞어 주세요.</small>
+</div>
+
+<div class="mp-field">
+    <label for="nickname">닉네임 <em class="req-star">*</em></label>
+    <input type="text" id="nickname" name="nickname" placeholder="2~6자">
+</div>
+
+<div class="mp-field">
+    <label for="email">이메일 <em class="req-star">*</em></label>
+    <div class="field-row">
+        <input type="text" id="email" name="email" placeholder="sample@dev.com" autocomplete="email">
+        <button type="button" class="btn-line" onclick="callSendApi()">인증번호 받기</button>
+    </div>
+    <div id="code-box" class="field-row" style="display: none">
+        <input type="text" id="code" placeholder="인증번호 6자리" maxlength="6" inputmode="numeric" aria-label="인증번호">
+        <button type="button" class="btn-line checkBtn" onclick="callVerifyApi()">확인</button>
+    </div>
+    <small id="msg" aria-live="polite"></small>
+    <input type="hidden" id="isEmailAuth" value="false">
+</div>
+
+<div class="mp-field">
+    <span>주소 <em class="req-star">*</em></span>
+    {{> user/address-form }}
+</div>

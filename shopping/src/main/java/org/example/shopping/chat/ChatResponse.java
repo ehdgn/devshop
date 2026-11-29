@@ -28,6 +28,10 @@ public class ChatResponse {
             this.message = message;
             this.isMe = isMe;
         }
+
+        public String getSenderLabel() {
+            return "ADMIN".equals(sender) ? "관리자" : "판매자";
+        }
     }
 
     @Data

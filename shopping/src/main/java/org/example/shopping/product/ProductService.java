@@ -39,11 +39,8 @@ public class ProductService {
                 .toList();
     }
 
-    public ProductResponse.DetailDTO findById(Long id) {
-        Product product = productRepository.findByIdWithCategory(id)
-                .orElseThrow(() -> new Exception404("상품을 찾을 수 없습니다"));
-
-        return new ProductResponse.DetailDTO(product);
+    public ProductResponse.DetailDTO findById(Long id, Long userId) {
+        return new ProductResponse.DetailDTO(getOwnedProduct(id, userId));
     }
 
     public List<ProductResponse.ListDTO> findByStatus(ProductStatus status, Long userId) {
@@ -169,12 +166,12 @@ public class ProductService {
         return new ProductResponse.UpdateFormDTO(getOwnedProduct(id, userId));
     }
 
-    // 판매자는 자기 상품만 수정·삭제할 수 있다
+    // 판매자는 자기 상품만 보고 수정·삭제할 수 있다
     private Product getOwnedProduct(Long id, Long userId) {
         Product product = productRepository.findById(id)
                 .orElseThrow(() -> new Exception404("상품을 찾을 수 없습니다"));
         if (!product.isOwner(userId)) {
-            throw new Exception403("본인이 등록한 상품만 수정·삭제할 수 있습니다.");
+            throw new Exception403("본인이 등록한 상품만 보고 수정·삭제할 수 있습니다.");
         }
         return product;
     }

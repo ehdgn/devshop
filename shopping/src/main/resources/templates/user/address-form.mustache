@@ -1,23 +1,14 @@
-<table class="address-table">
-    <colgroup>
-        <col style="width:20%">
-        <col>
-    </colgroup>
-    <tbody>
-    <div class="join-form-group">
-        <div class="custom-input-group">
-            <input type="text" id="zipNo" name="address.zipNo" readonly required placeholder="우편번호">
-            <button type="button" class="btn-overlap" onclick="goPopup()">주소검색</button>
-        </div>
-        <input type="text" id="roadAddr" name="address.roadAddr" readonly required placeholder="도로명주소" style="margin-top:8px;">
-        <input type="text" id="addrDetail" name="address.addrDetail" placeholder="상세주소를 입력하세요" style="margin-top:8px;">
+{{! 주소 입력: 회원가입·입점 신청·내 정보 수정이 같이 쓴다. 검색 팝업(/popup/juso)이 jusoCallBack 으로 값을 채운다 }}
+<div class="addr">
+    <div class="field-row">
+        <input type="text" id="zipNo" name="address.zipNo" readonly required placeholder="우편번호" aria-label="우편번호">
+        <button type="button" class="btn-line" onclick="goPopup()">주소 검색</button>
     </div>
-
-    <!-- 추가 정보는 hidden으로 저장 -->
+    <input type="text" id="roadAddr" name="address.roadAddr" readonly required placeholder="도로명 주소" aria-label="도로명 주소">
+    <input type="text" id="addrDetail" name="address.addrDetail" placeholder="상세 주소" aria-label="상세 주소">
     <input type="hidden" id="roadAddrPart2" name="address.roadAddrPart2">
     <input type="hidden" id="jibunAddr" name="address.jibunAddr">
-    </tbody>
-</table>
+</div>
 
 <script>
     function jusoCallBack(roadFullAddr, roadAddrPart1, addrDetail, roadAddrPart2, engAddr,

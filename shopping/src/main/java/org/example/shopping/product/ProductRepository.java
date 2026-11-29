@@ -22,8 +22,6 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     @Query("SELECT p FROM Product p JOIN FETCH p.owner o WHERE o.id = :id ORDER BY p.createdAt DESC")
     List<Product> findAllWithUser(@Param("id") Long ownerId);
 
-    @Query("SELECT p FROM Product p JOIN FETCH p.category WHERE p.id = :id")
-    Optional<Product> findByIdWithCategory(@Param("id") Long id);
 
     // 상태별 조회
     @Query("SELECT p FROM Product p JOIN FETCH p.category WHERE p.status = :status")
