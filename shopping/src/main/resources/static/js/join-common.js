@@ -7,7 +7,7 @@ async function usernameCheck() {
 
     if (username.length < 5 || username.length > 12) {
         msgElement.innerText = "아이디는 5~12자 사이여야 합니다.";
-        msgElement.style.color = "red";
+        msgElement.dataset.state = "bad";
         isUsernameValid = false;
         return;
     }
@@ -16,11 +16,11 @@ async function usernameCheck() {
         const response = await fetch(`/username-check?username=${username}`);
         if (response.ok) {
             msgElement.innerText = "사용 가능한 아이디입니다.";
-            msgElement.style.color = "#2ecc71";
+            msgElement.dataset.state = "good";
             isUsernameValid = true;
         } else {
             msgElement.innerText = "이미 사용 중인 아이디입니다.";
-            msgElement.style.color = "#e74c3c";
+            msgElement.dataset.state = "bad";
             isUsernameValid = false;
         }
     } catch (e) {
@@ -73,7 +73,7 @@ window.addEventListener("DOMContentLoaded", () => {
         usernameInput.addEventListener("input", () => {
             isUsernameValid = false;
             document.querySelector("#usernameMsg").innerText = "다시 확인해주세요.";
-            document.querySelector("#usernameMsg").style.color = "orange";
+            document.querySelector("#usernameMsg").dataset.state = "bad";
         });
     }
 });
@@ -134,7 +134,7 @@ async function callVerifyApi() {
         const checkButton = document.querySelector(".checkBtn");
 
         if (response.ok) {
-            msgBox.innerHTML = "<span style='color: green'>인증되었습니다.</span>"
+            msgBox.textContent = "인증되었습니다."; msgBox.dataset.state = "good";
             document.querySelector("#isEmailAuth").value = true;
             document.querySelector("#email").readOnly = true;
 
@@ -144,7 +144,7 @@ async function callVerifyApi() {
 
             document.querySelector("#code").readOnly = true;
         } else {
-            msgBox.innerHTML = "<span style='color: red'>인증번호가 틀렸습니다.</span>"
+            msgBox.textContent = "인증번호가 틀렸습니다."; msgBox.dataset.state = "bad";
             document.querySelector("#isEmailAuth").value = false;
 
             checkButton.disabled = false;

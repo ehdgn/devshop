@@ -1,139 +1,105 @@
 {{> layout/header }}
-<div class="chat-page">
-    <div class="chat-container">
-        <div class="chat-card">
-            <div class="header">
-                <div class="chat-icon-header">
-                    <div class="chat-icon">
-                        <i class="fa-solid fa-headset"></i>
-                    </div>
-                </div>
-                <div class="header-info">
-                    <h3 class="chat-room" data-room-id="{{chatRoomId}}">실시간 1:1 상담</h3>
-                    <p class="room-number"> [방번호: {{chatRoomId}}]</p>
-                </div>
-                <div class="chat-badge">
-                    <span class="status-dot">상담중</span>
-                </div>
-            </div>
 
-            <div class="chat-box" id="chatBox">
+<main class="site-container mp sc">
+    {{#sessionUser.isAdmin}}{{> layout/admin-nav}}{{/sessionUser.isAdmin}}
+    {{^sessionUser.isAdmin}}{{> layout/owner-nav}}{{/sessionUser.isAdmin}}
+
+    <section class="mp-body">
+        {{#sessionUser.isAdmin}}<a href="/admin/chat/list" class="mp-back"><i class="bi bi-chevron-left" aria-hidden="true"></i>상담 목록</a>{{/sessionUser.isAdmin}}
+        <div class="sc-titlebar">
+            {{#sessionUser.isAdmin}}
+                <h1 class="mp-title">{{chatRoomId}}번 상담</h1>
+            {{/sessionUser.isAdmin}}
+            {{^sessionUser.isAdmin}}
+                <h1 class="mp-title">관리자 문의</h1>
+                <form action="/chatRoom/delete" method="post" onsubmit="return confirm('상담을 끝낼까요? 지금까지의 대화가 지워져요.')">
+                    <button class="btn-line">상담 끝내기</button>
+                </form>
+            {{/sessionUser.isAdmin}}
+        </div>
+
+        <section class="cs" data-room-id="{{chatRoomId}}" aria-label="상담 대화">
+            <div class="cs-log" id="chatBox" role="log" aria-live="polite">
                 {{#chatList}}
-                    <div class="msg-wrap {{#isMe}}me{{/isMe}}{{^isMe}}other{{/isMe}}">
-                        <div class="msg-box">
-                            <span class="name">{{sender}}</span>
-                            <span class="msg">{{message}}</span>
-                        </div>
+                    <div class="cs-msg{{#isMe}} me{{/isMe}}">
+                        <span class="cs-name">{{senderLabel}}</span>
+                        <p class="cs-text">{{message}}</p>
                     </div>
+                {{/chatList}}
+                {{^chatList}}
+                    <p class="cs-empty" id="chatEmpty">아직 대화가 없어요. 궁금한 점을 남겨 주세요.</p>
                 {{/chatList}}
             </div>
 
-            <form id="chatForm" method="post" class="input-area">
-                <input type="text" id="message" name="message" placeholder="내용을 입력하세요..." class="input-msg" autofocus>
-                <button type="submit" class="btn-send"><i class="fa-solid fa-paper-plane"></i> 전송</button>
+            <form id="chatForm" class="cs-form">
+                <input type="text" id="message" name="message" placeholder="메시지를 입력하세요" aria-label="메시지" autocomplete="off" autofocus>
+                <button type="submit" class="btn-buy"><i class="bi bi-send" aria-hidden="true"></i>보내기</button>
             </form>
-        </div>
-    </div>
-</div>
-
-{{#sessionUser}}
-    {{^isAdmin}}
-        <form action="/chatRoom/delete" method="post">
-            <button class="btn-end">상담 종료</button>
-        </form>
-    {{/isAdmin}}
-{{/sessionUser}}
+        </section>
+    </section>
+</main>
 
 <script>
     const chatBox = document.getElementById("chatBox");
     const chatForm = document.getElementById("chatForm");
-    const chatRoomId = Number(document.querySelector('.chat-room').dataset.roomId);
+    const chatRoomId = Number(document.querySelector('.cs').dataset.roomId);
     const myRole = "{{myRole}}";
+    const roleLabel = { ADMIN: "관리자", OWNER: "판매자" };
+    let stompClient = null;
 
     chatBox.scrollTop = chatBox.scrollHeight;
 
     function connect() {
         const socket = new SockJS('/ws-stomp');
-
         stompClient = Stomp.over(socket);
-        stompClient.debug = (str) => console.log(str);
-
-        stompClient.connect({}, function (frame) {
-            console.log(frame);
-
+        stompClient.debug = () => {};
+        stompClient.connect({}, function () {
             stompClient.subscribe(`/sub/chat/${chatRoomId}`, function (res) {
                 showMessage(res.body);
             });
         });
     }
 
+    // 서버는 "보낸 역할:내용" 으로 보낸다
     function showMessage(msg) {
         const separatorIndex = msg.indexOf(":");
         let sender = myRole;
         let message = msg;
-
         if (separatorIndex !== -1) {
             sender = msg.substring(0, separatorIndex);
             message = msg.substring(separatorIndex + 1);
         }
 
-        const msgWrap = document.createElement("div");
-        if (sender === myRole) {
-            msgWrap.className = 'msg-wrap me'
-        } else {
-            msgWrap.className = 'msg-wrap other'
-            if (myRole === "OWNER") {
-                msgWrap.className = 'msg-wrap me'
-            }
-        }
+        document.getElementById("chatEmpty")?.remove();
 
-        console.log("sender raw:", JSON.stringify(sender), "myRole raw:", JSON.stringify(myRole));
+        const wrap = document.createElement("div");
+        wrap.className = sender === myRole ? "cs-msg me" : "cs-msg";
 
-        const msgBox = document.createElement("div");
-        msgBox.className = 'msg-box';
+        const name = document.createElement("span");
+        name.className = "cs-name";
+        name.textContent = roleLabel[sender] || sender;
 
-        const nameSpan = document.createElement("span");
-        nameSpan.className = 'name';
-        nameSpan.textContent = sender;
+        const text = document.createElement("p");
+        text.className = "cs-text";
+        text.textContent = message;
 
-        const msgSpan = document.createElement("span");
-        msgSpan.className = 'msg';
-        msgSpan.textContent = message;
-
-        msgBox.appendChild(nameSpan);
-        msgBox.appendChild(msgSpan);
-
-        msgWrap.appendChild(msgBox);
-
-        chatBox.appendChild(msgWrap);
+        wrap.append(name, text);
+        chatBox.appendChild(wrap);
         chatBox.scrollTop = chatBox.scrollHeight;
-    }
-
-    function sendMessage(message, chatRoomId) {
-        if (stompClient) {
-            const payload = {
-                'message': message,
-                'chatRoomId': chatRoomId
-            };
-
-            stompClient.send("/pub/chat/message", {}, JSON.stringify(payload));
-        }
     }
 
     chatForm.addEventListener("submit", function (event) {
         event.preventDefault();
-
-        const messageInput = document.getElementById('message');
-        const message = messageInput.value;
-        if (message.trim()) {
-            sendMessage(message, chatRoomId);
-            messageInput.value = '';
-            messageInput.focus();
+        const input = document.getElementById('message');
+        const message = input.value;
+        if (message.trim() && stompClient) {
+            stompClient.send("/pub/chat/message", {}, JSON.stringify({ message: message, chatRoomId: chatRoomId }));
+            input.value = '';
+            input.focus();
         }
     });
 
     connect();
 </script>
 
-
-{{>layout/footer}}
+{{> layout/footer }}

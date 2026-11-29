@@ -1,89 +1,29 @@
+{{> layout/header }}
 
-        {{> layout/header }}
+<main class="auth-page">
+    <section class="auth-panel auth-wide" aria-labelledby="join-title">
+        <h1 id="join-title" class="auth-title">회원가입</h1>
+        <p class="auth-sub">판매자로 입점하시나요? <a href="/owner/join" class="text-link">입점 신청하기</a></p>
 
+        <form action="/user/join" method="post" class="mp-form" onsubmit="return handleFormSubmit()">
+            {{> user/join-account-fields }}
 
-<div class="join-container">
-    <div class="register-box">
-        <h2 class="title">회원가입</h2>
-        <p class="join-switch">판매자로 입점하시나요? <a href="/owner/join" class="text-link">입점 신청하기</a></p>
-        <form action="/user/join" method="post" onsubmit="return handleFormSubmit()">
-            <div class="join-form-group">
-                <label for="username">아이디 <span class="required">*</span></label>
-                <div class="custom-input-group">
-                    <input type="text" id="username" name="username" placeholder="5자~12자 이내" required>
-                    <button type="button" class="btn-sub-action" onclick="usernameCheck()">중복확인</button>
-                </div>
-                <small id="usernameMsg"></small>
+            <div class="mp-field">
+                <label for="phoneNumber">연락처 <em class="req-star">*</em></label>
+                <input type="text" id="phoneNumber" name="phoneNumber" placeholder="010-0000-0000" autocomplete="tel">
             </div>
 
-            <div class="join-form-group">
-                <label for="password">비밀번호 <span class="required">*</span></label>
-                <input type="password" id="password" name="password" placeholder="6자~16자 이내">
-                <small>6~16자, 영문/숫자/특수문자 중 2가지 이상 조합</small>
+            {{> user/gender-field }}
+
+            <div class="mp-field">
+                <label for="birthday">생일</label>
+                <input type="date" id="birthday" name="birthday">
             </div>
 
-            <div class="join-form-group">
-                <label for="nickname">닉네임 <span class="required">*</span></label>
-                <input type="text" id="nickname" name="nickname" placeholder="2자 이상 6자 이하">
-            </div>
-
-            <div class="join-form-group">
-                <label for="email">이메일 주소 <span class="required">*</span></label>
-                <div>
-                    <input type="text" id="email" name="email" placeholder="예) sample@dev.com">
-                    <button type="button" class="btn btn-outline-secondary" onclick="callSendApi()">인증번호 전송</button>
-                </div>
-                <div id="code-box" style="display: none">
-                    <label>인증번호</label>
-                    <div>
-                        <input type="text" id="code" class="form-control" placeholder="인증번호 6자리를 입력해주세요" maxlength="6">
-                        <button type="button" class="btn btn-outline-secondary checkBtn" onclick="callVerifyApi()">확인</button>
-                    </div>
-                    <div id="msg" class="form-text"></div>
-                </div>
-                <input type="hidden" id="isEmailAuth" value="false">
-            </div>
-
-            <div class="join-form-group">
-                <label>주소 <span class="required">*</span></label>
-                <div class="custom-input-group address-group">
-                    {{> user/address-form}}
-                </div>
-            </div>
-
-            <div class="join-form-group">
-                <label for="phoneNumber">연락처 <span class="required">*</span></label>
-                <input type="text" id="phoneNumber" name="phoneNumber" placeholder="010-xxxx-xxxx">
-            </div>
-
-            <div class="join-form-group">
-                <label>성별</label>
-                <div class="gender-group">
-                    <label class="gender-card">
-                        <input type="radio" name="gender" value="M">
-                        <span class="gender-text">남성</span>
-                    </label>
-                    <label class="gender-card">
-                        <input type="radio" name="gender" value="F">
-                        <span class="gender-text">여성</span>
-                    </label>
-                    <label class="gender-card">
-                        <input type="radio" name="gender" value="N" checked>
-                        <span class="gender-text">선택 안 함</span>
-                    </label>
-                </div>
-            </div>
-
-            <div class="form-group">
-                <label for="birthday">생일
-                    <input type="date" id="birthday" name="birthday">
-                </label>
-            </div>
-
-            <button type="submit" class="btn-register-main">회원가입 하기</button>
+            <button type="submit" class="btn-buy auth-submit">회원가입</button>
         </form>
-    </div>
-</div>
+    </section>
+</main>
 
 {{> layout/footer }}
 <script src="/js/join-common.js"></script>

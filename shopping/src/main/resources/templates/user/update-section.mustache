@@ -16,14 +16,7 @@
         {{> user/address-form }}
     </div>
 
-    <fieldset class="mp-field">
-        <legend>성별</legend>
-        <div class="gender-group">
-            <label class="gender-card"><input type="radio" name="gender" value="M" {{#isMale}}checked{{/isMale}}><span class="gender-text">남성</span></label>
-            <label class="gender-card"><input type="radio" name="gender" value="F" {{#isFeMale}}checked{{/isFeMale}}><span class="gender-text">여성</span></label>
-            <label class="gender-card"><input type="radio" name="gender" value="N" {{#isNone}}checked{{/isNone}}><span class="gender-text">선택 안 함</span></label>
-        </div>
-    </fieldset>
+    {{> user/gender-field }}
 
     <div class="mp-form-actions">
         <button type="submit" class="btn-buy">저장</button>

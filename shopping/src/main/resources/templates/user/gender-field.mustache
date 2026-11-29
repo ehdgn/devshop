@@ -1,0 +1,9 @@
+{{! 성별 선택: 회원가입·입점 신청·내 정보 수정이 같이 쓴다. 고른 값이 없으면 '선택 안 함' }}
+<fieldset class="mp-field">
+    <legend>성별</legend>
+    <div class="seg">
+        <label><input type="radio" name="gender" value="M" {{#isMale}}checked{{/isMale}}><span>남성</span></label>
+        <label><input type="radio" name="gender" value="F" {{#isFeMale}}checked{{/isFeMale}}><span>여성</span></label>
+        <label><input type="radio" name="gender" value="N" {{^isMale}}{{^isFeMale}}checked{{/isFeMale}}{{/isMale}}><span>선택 안 함</span></label>
+    </div>
+</fieldset>
