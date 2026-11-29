@@ -30,11 +30,13 @@ public class PaymentController {
             Model model
     ) {
         User sessionUser = (User) session.getAttribute("sessionUser");
-        if (cartId != null) {
-            PaymentResponse.CartPaymentDTO cartPayment = paymentService.getCartInfo(cartId, sessionUser.getId());
-            model.addAttribute("cartPayment", cartPayment);
-            model.addAttribute("cartId", cartId);
+        // 결제 화면은 장바구니에서만 들어온다: 번호 없이 오면 화면이 그려지지 않아 500 이 났다
+        if (cartId == null) {
+            return "redirect:/cart/list";
         }
+        PaymentResponse.CartPaymentDTO cartPayment = paymentService.getCartInfo(cartId, sessionUser.getId());
+        model.addAttribute("cartPayment", cartPayment);
+        model.addAttribute("cartId", cartId);
         String clientKey = env.getProperty("payment.toss.client-key");
         String baseUrl = "http://localhost:8080";
         model.addAttribute("tossClientKey", clientKey);
