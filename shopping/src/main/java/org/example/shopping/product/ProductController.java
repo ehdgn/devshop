@@ -153,8 +153,8 @@ public class ProductController {
 
     @GetMapping("/owner/products/{id}")
     public String ownerDetail(@PathVariable Long id, Model model, HttpSession session) {
-        getOwnerUser(session);
-        ProductResponse.DetailDTO product = productService.findById(id);
+        User sessionUser = getOwnerUser(session);
+        ProductResponse.DetailDTO product = productService.findById(id, sessionUser.getId());
         model.addAttribute("product", product);
         return "product/detail";
     }

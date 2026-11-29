@@ -4,6 +4,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.example.shopping._core.errors.exception.Exception400;
 import org.example.shopping._core.errors.exception.Exception401;
+import org.example.shopping._core.errors.exception.Exception403;
 import org.example.shopping._core.errors.exception.Exception404;
 import org.example.shopping._core.utils.SocialUtils;
 import org.example.shopping._core.utils.ValidationUtils;
@@ -149,6 +150,9 @@ public class UserService {
     public void deleteUser(Long userId) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new Exception404("사용자 없음"));
+        if (user.isAdmin()) {
+            throw new Exception403("관리자 계정은 삭제할 수 없습니다");
+        }
         cartRepository.deleteByUserId(user.getId());
         userRepository.deleteUserById(user.getId());
     }
