@@ -37,6 +37,13 @@ public class UserService {
 
     @Transactional
     public User signUp(@Valid UserRequest.SignUpDTO signUpDTO) {
+        // 중복확인 버튼을 건너뛰고 보내도 DB 오류 대신 알맞은 안내가 나가도록 서버에서 다시 확인한다
+        if (userRepository.findByUsername(signUpDTO.getUsername()).isPresent()) {
+            throw new Exception400("이미 사용 중인 아이디입니다.");
+        }
+        if (userRepository.findByEmail(signUpDTO.getEmail()).isPresent()) {
+            throw new Exception400("이미 가입된 이메일입니다.");
+        }
 
         User user = signUpDTO.toEntity();
         user.setPassword(passwordEncoder.encode(signUpDTO.getPassword()));

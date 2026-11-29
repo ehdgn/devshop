@@ -68,6 +68,7 @@ class PaymentServiceTest {
     private Product product(Long price) {
         Product product = mock(Product.class);
         lenient().when(product.getPrice()).thenReturn(price);
+        lenient().when(product.isPurchasable()).thenReturn(true); // 판매중·승인된 입점사 상품
         return product;
     }
 
@@ -156,6 +157,23 @@ class PaymentServiceTest {
         dto.setAmount(20_000L);
 
         assertThrows(Exception400.class, () -> paymentService.approvePayment(owner, 7L, dto));
+        verify(gatewayResolver, never()).resolve(any());
+    }
+
+    @Test
+    void 판매중지나_정지된_입점사_상품이면_토스_승인을_요청하지_않는다() {
+        Product product = product(10_000L);
+        when(product.isPurchasable()).thenReturn(false); // 장바구니에 담은 뒤 판매중지·입점사 정지
+        when(cartRepository.findById(7L)).thenReturn(Optional.of(new Cart(owner)));
+        CartItem item = CartItem.builder().product(product).quantity(2).build();
+        when(cartItemRepository.findByCartId(7L)).thenReturn(List.of(item));
+
+        PaymentRequest.CreateDTO dto = new PaymentRequest.CreateDTO();
+        dto.setMethod(PaymentMethod.TOSS_PAY);
+        dto.setAmount(20_000L);
+
+        assertThrows(Exception400.class, () -> paymentService.approvePayment(owner, 7L, dto));
+        verify(productRepository, never()).decreaseStock(any(), anyInt());
         verify(gatewayResolver, never()).resolve(any());
     }
 }

@@ -1,13 +1,14 @@
-{{! 주소 입력: 회원가입·입점 신청·내 정보 수정이 같이 쓴다. 검색 팝업(/popup/juso)이 jusoCallBack 으로 값을 채운다 }}
+{{! 주소 입력: 회원가입·입점 신청·내 정보 수정이 같이 쓴다. 검색 팝업(/popup/juso)이 jusoCallBack 으로 값을 채운다
+    저장된 주소는 value 속성으로 넣는다 (JS 문자열에 넣으면 &amp; 같은 글자가 그대로 보이고 저장할 때마다 다시 바뀌었다) }}
 <div class="addr">
     <div class="field-row">
-        <input type="text" id="zipNo" name="address.zipNo" readonly required placeholder="우편번호" aria-label="우편번호">
+        <input type="text" id="zipNo" name="address.zipNo" value="{{#sessionUser.address}}{{#zipNo}}{{zipNo}}{{/zipNo}}{{/sessionUser.address}}" readonly required placeholder="우편번호" aria-label="우편번호">
         <button type="button" class="btn-line" onclick="goPopup()">주소 검색</button>
     </div>
-    <input type="text" id="roadAddr" name="address.roadAddr" readonly required placeholder="도로명 주소" aria-label="도로명 주소">
-    <input type="text" id="addrDetail" name="address.addrDetail" placeholder="상세 주소" aria-label="상세 주소">
-    <input type="hidden" id="roadAddrPart2" name="address.roadAddrPart2">
-    <input type="hidden" id="jibunAddr" name="address.jibunAddr">
+    <input type="text" id="roadAddr" name="address.roadAddr" value="{{#sessionUser.address}}{{#roadAddr}}{{roadAddr}}{{/roadAddr}}{{/sessionUser.address}}" readonly required placeholder="도로명 주소" aria-label="도로명 주소">
+    <input type="text" id="addrDetail" name="address.addrDetail" value="{{#sessionUser.address}}{{#addrDetail}}{{addrDetail}}{{/addrDetail}}{{/sessionUser.address}}" placeholder="상세 주소" aria-label="상세 주소">
+    <input type="hidden" id="roadAddrPart2" name="address.roadAddrPart2" value="{{#sessionUser.address}}{{#roadAddrPart2}}{{roadAddrPart2}}{{/roadAddrPart2}}{{/sessionUser.address}}">
+    <input type="hidden" id="jibunAddr" name="address.jibunAddr" value="{{#sessionUser.address}}{{#jibunAddr}}{{jibunAddr}}{{/jibunAddr}}{{/sessionUser.address}}">
 </div>
 
 <script>
@@ -43,14 +44,4 @@
                 "width=570,height=420,scrollbars=yes,resizable=yes"
         );
     }
-
-    window.addEventListener("DOMContentLoaded", function () {
-        {{#sessionUser.address}}
-            document.getElementById("zipNo").value = "{{zipNo}}";
-            document.getElementById("roadAddr").value = "{{roadAddr}}";
-            document.getElementById("addrDetail").value = "{{addrDetail}}";
-            document.getElementById("roadAddrPart2").value = "{{roadAddrPart2}}";
-            document.getElementById("jibunAddr").value = "{{jibunAddr}}";
-        {{/sessionUser.address}}
-    });
 </script>

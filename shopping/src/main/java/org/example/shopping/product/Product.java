@@ -108,4 +108,14 @@ public class Product {
     public boolean isOwner(Long sessionUserId) {
         return this.owner.getUser().getId().equals(sessionUserId);
     }
+
+    // 손님에게 보여도 되는 상품: 승인된 입점사가 판매중지하지 않은 상품 (품절은 보이되 살 수 없다)
+    public boolean isVisibleToBuyers() {
+        return this.status != ProductStatus.INACTIVE && this.owner.isAPPROVED();
+    }
+
+    // 지금 살 수 있는 상품
+    public boolean isPurchasable() {
+        return this.status == ProductStatus.ACTIVE && this.owner.isAPPROVED();
+    }
 }

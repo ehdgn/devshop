@@ -4,6 +4,10 @@ import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.example.shopping._core.utils.ValidationGroups;
+import org.example.shopping._core.utils.ValidationUtils;
+import org.example.shopping.cart.CartService;
+import org.example.shopping.users.MailService;
+import org.springframework.validation.BindingResult;
 import org.example.shopping.product.ProductResponse;
 import org.example.shopping.product.ProductService;
 import org.example.shopping.product.productEnum.ProductStatus;
@@ -28,6 +32,9 @@ public class OwnerController {
     private final UserService userService;
     private final OwnerService ownerService;
     private final ProductService productService;
+    private final CartService cartService;
+    private final MailService mailService;
+    private final ValidationUtils validationUtils;
 
 
     // 로그아웃
@@ -48,10 +55,15 @@ public class OwnerController {
 
     @PostMapping("/owner/join")
     public String signUp(
-            @Validated(ValidationGroups.OwnerSignUpOrderGroup.class) @ModelAttribute OwnerRequest.OwnerSignUpDTO ownerSignUpDTO
+            @Validated(ValidationGroups.OwnerSignUpOrderGroup.class) @ModelAttribute OwnerRequest.OwnerSignUpDTO ownerSignUpDTO,
+            BindingResult bindingResult
     ) {
+        validationUtils.validationChecker(bindingResult);
+        mailService.requireVerified(ownerSignUpDTO.getEmail());
 
-        ownerService.ownerSignUp(ownerSignUpDTO);
+        User user = ownerService.ownerSignUp(ownerSignUpDTO);
+        // 판매자도 다른 상점의 상품을 살 수 있어 장바구니가 필요하다 (없으면 장바구니 화면이 404)
+        cartService.createCart(user);
 
         return "redirect:/user/login";
     }

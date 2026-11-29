@@ -10,6 +10,7 @@ import org.example.shopping._core.utils.FileUtil;
 import org.example.shopping.category.Category;
 import org.example.shopping.category.CategoryRepository;
 import org.example.shopping.product.productEnum.ProductStatus;
+import org.example.shopping.users.enums.OwnerStatus;
 import org.example.shopping.users.owner.Owner;
 import org.example.shopping.users.owner.OwnerRepository;
 import org.springframework.stereotype.Service;
@@ -178,7 +179,7 @@ public class ProductService {
 
 
     public List<ProductResponse.MainCardDTO> findAllForMain() {
-        return productRepository.findByStatusWithCategoryOrderByCreatedAtDesc(ProductStatus.ACTIVE)
+        return productRepository.findOnSale(ProductStatus.ACTIVE, OwnerStatus.APPROVED)
                 .stream()
                 .map(ProductResponse.MainCardDTO::new)
                 .toList();
@@ -189,7 +190,7 @@ public class ProductService {
     }
 
     public List<ProductResponse.MainCardDTO> findByCategoryIdForMain(Long categoryId) {
-        return productRepository.findByStatusAndCategoryIdOrderByCreatedAtDesc(ProductStatus.ACTIVE, categoryId)
+        return productRepository.findOnSaleByCategory(ProductStatus.ACTIVE, categoryId, OwnerStatus.APPROVED)
                 .stream()
                 .map(ProductResponse.MainCardDTO::new)
                 .toList();
@@ -199,11 +200,10 @@ public class ProductService {
 
         Product product = productRepository.findByIdWithCategoryAndOwner(id)
                 .orElseThrow(() -> new Exception404("상품을 찾을 수 없습니다"));
-
-        log.info("=== 상품 조회 디버깅 ===");
-        log.info("상품 ID: {}", product.getId());
-        log.info("상품명: {}", product.getProductName());
-        log.info("카테고리: {}", product.getCategory() != null ? product.getCategory().getCategoryName() : "NULL");
+        // 판매중지했거나 입점사가 정지·승인 대기면 주소를 알아도 열리지 않게 한다
+        if (!product.isVisibleToBuyers()) {
+            throw new Exception404("상품을 찾을 수 없습니다");
+        }
 
         return new ProductResponse.UserDetailDTO(product);
     }

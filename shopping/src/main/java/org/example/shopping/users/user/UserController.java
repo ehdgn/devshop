@@ -34,13 +34,15 @@ public class UserController {
     private final CartService cartService;
     private final OAuthService oAuthService;
     private final ValidationUtils validationUtils;
+    private final org.example.shopping.users.MailService mailService;
 
     @Value("${address.juso.key}")
     private String jusoKey;
 
     @GetMapping("/kakao")
-    public String kakaoCallback(@RequestParam("code") String code, HttpSession session) {
+    public String kakaoCallback(@RequestParam("code") String code, HttpServletRequest request, HttpSession session) {
         User loginUser = oAuthService.loginWithKakao(code);
+        request.changeSessionId(); // 로그인 전에 알려진 세션 ID 를 그대로 쓰지 않게 (세션 고정 공격 방지)
         session.setAttribute("sessionUser", loginUser);
         return "redirect:/";
     }
@@ -58,11 +60,12 @@ public class UserController {
     @PostMapping("/user/login")
     public String login(
             @Validated(ValidationGroups.LoginOrderGroup.class) @ModelAttribute UserRequest.LoginDTO loginDTO,
-            BindingResult bindingResult, HttpSession session
+            BindingResult bindingResult, HttpServletRequest request, HttpSession session
     ) {
         validationUtils.validationChecker(bindingResult);
         User userEntity = userService.login(loginDTO);
 
+        request.changeSessionId(); // 로그인 전에 알려진 세션 ID 를 그대로 쓰지 않게 (세션 고정 공격 방지)
         session.setAttribute("sessionUser", userEntity);
 
         return "redirect:/";
@@ -91,6 +94,7 @@ public class UserController {
             @Validated(ValidationGroups.SignUpOrderGroup.class) @ModelAttribute UserRequest.SignUpDTO signUpDTO, BindingResult bindingResult
     ) {
         validationUtils.validationChecker(bindingResult);
+        mailService.requireVerified(signUpDTO.getEmail());
 
         User user = userService.signUp(signUpDTO);
 
@@ -159,7 +163,7 @@ public class UserController {
     @PostMapping("/user/update")
     public String userUpdate(
             @Validated(ValidationGroups.UpdateOrderGroup.class) @ModelAttribute UserRequest.UpdateDTO updateDTO,
-            HttpSession session, BindingResult bindingResult
+            BindingResult bindingResult, HttpSession session
     ) {
 
         User sessionUser = (User) session.getAttribute("sessionUser");
@@ -171,14 +175,6 @@ public class UserController {
     }
 
     // ---------------------------------------- //
-
-    // 아이디 찾기
-    @GetMapping("/user/findEmail")
-    public String findUsername (HttpSession session, Model model) {
-        User sessionUser = (User) session.getAttribute("sessionUser");
-
-        return null;
-    }
 
     // 로그인용 사용자 조회
 

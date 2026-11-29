@@ -96,3 +96,6 @@ spring:
         format_sql: true
     # data.sql 파일을 Hibernate 초기화 이후에 실행
     defer-datasource-initialization: true
+# 모의 결제(돈 없이 주문 완료) 버튼: 개발·테스트 환경에서만 켠다. 운영(prod)에는 넣지 않는다
+payment:
+  mock-enabled: true

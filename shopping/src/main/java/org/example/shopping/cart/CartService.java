@@ -45,8 +45,8 @@ public class CartService {
         Product productEntity = productRepository.findById(addDTO.getProductId())
                 .orElseThrow(() -> new Exception404("물품을 찾을 수 없습니다."));
 
-        if (productEntity.getStatus().equals(ProductStatus.SOLD_OUT) ||
-                productEntity.getStatus().equals(ProductStatus.INACTIVE))
+        // 품절·판매중지 상품, 정지·승인 대기 입점사의 상품은 담을 수 없다
+        if (!productEntity.isPurchasable())
             throw new Exception400("구매할 수 없는 상품입니다.");
 
         Optional<CartItem> existingItem = cartEntity.getCartItems().stream()
