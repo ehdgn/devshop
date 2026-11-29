@@ -1400,6 +1400,15 @@ select, .form-select, select.form-select { background-color: var(--tile) !import
     font-size: 15px;
 }
 .auth-form input:focus { border-color: var(--buy); outline: none; }
+/* 브라우저 자동완성은 입력칸을 밝게 칠한다: 어두운 입력칸 색과 밝은 글자로 되돌린다 */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+    -webkit-text-fill-color: var(--ink);
+    caret-color: var(--ink);
+    box-shadow: 0 0 0 1000px var(--paper) inset !important;
+    transition: background-color 9999s;
+}
 .auth-form .btn-login { height: 52px; margin-top: 8px; font-size: 16px; width: 100%; }
 .auth-divider { display: flex; align-items: center; gap: 12px; margin: 24px 0; color: var(--sub); font-size: 12px; }
 .auth-divider::before, .auth-divider::after { content: ""; flex: 1; height: 1px; background: var(--line); }
