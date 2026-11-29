@@ -17,8 +17,8 @@ public class MyDateUtil {
 
 
     public static String timestampFormat(Timestamp createdAt) {
-
-        return null;
+        if (createdAt == null) return "";
+        return toDateString(createdAt.toLocalDateTime());
     }
 
     public static String toDateString(LocalDateTime createdAtKst) {

@@ -23,6 +23,7 @@
                     <div><dt>카테고리</dt><dd>{{#categoryName}}{{categoryName}}{{/categoryName}}{{^categoryName}}없음{{/categoryName}}</dd></div>
                     <div><dt>재고</dt><dd>{{stockQuantity}}개</dd></div>
                     <div><dt>판매 수량</dt><dd>{{minusQuantity}}개</dd></div>
+                    {{#createdAt}}<div><dt>등록일</dt><dd>{{createdAt}}</dd></div>{{/createdAt}}
                 </dl>
 
                 <div class="sc-detail-actions">

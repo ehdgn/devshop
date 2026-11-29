@@ -58,35 +58,10 @@ public class OwnerController {
 
     // ---------------------------------------- //
 
-    // 회원정보 수정 화면 요청
+    // 판매자도 회원과 같은 내 정보 수정 화면을 쓴다 (판매자 전용 화면은 없다)
     @GetMapping("/owner/update")
-    public String userUpdateView(
-            HttpSession session,
-            Model model
-    ) {
-
-        User sessionUser = (User) session.getAttribute("sessionUser");
-
-        if (sessionUser == null) {
-            return "redirect:/user/login";
-        }
-        User user = userService.userUpdateView(sessionUser.getId());
-        model.addAttribute("sessionUser", user);
-
-        return "owner/owner-update";
-    }
-
-    // 회원정보 수정 기능 요청
-    @PostMapping("/owner/update")
-    public String userUpdate(
-            @Valid @ModelAttribute UserRequest.UpdateDTO updateDTO,
-            HttpSession session
-    ) {
-        User sessionUser = (User) session.getAttribute("sessionUser");
-        User updateUser = userService.userUpdate(updateDTO, sessionUser.getId());
-
-        session.setAttribute("sessionUser", updateUser);
-        return "redirect:/owner/dashboard";
+    public String userUpdateView() {
+        return "redirect:/user/update";
     }
 
     @GetMapping("/owner/dashboard")
