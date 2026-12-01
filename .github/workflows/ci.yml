@@ -1,0 +1,36 @@
+# PR 을 만들거나 develop·main 에 푸시하면 테스트를 자동으로 돌린다.
+# 테스트는 application-test.yml(H2, 가짜 키)을 써서 비밀값이나 MySQL 이 필요 없다.
+name: CI
+
+on:
+  push:
+    branches: [develop, main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: shopping
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      # Gradle 의존성을 캐시해서 다음 실행을 빠르게 한다
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Test
+        run: ./gradlew test
+
+      # 실패하면 어떤 테스트가 왜 깨졌는지 내려받아 볼 수 있게 남긴다
+      - name: Upload test report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-report
+          path: shopping/build/reports/tests/test
