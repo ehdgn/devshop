@@ -1,4 +1,9 @@
 spring:
+  # HTML 폼은 GET·POST 만 보낼 수 있어, 숨은 _method 값(put·patch·delete)으로 실제 메서드를 정한다
+  mvc:
+    hiddenmethod:
+      filter:
+        enabled: true
   profiles:
     active:
       - dev

@@ -6,7 +6,7 @@
     <section class="mp-body">
         <div class="sc-titlebar">
             <h1 class="mp-title">카테고리</h1>
-            <a href="/admin/categories/save" class="btn-buy sc-add"><i class="bi bi-plus-lg" aria-hidden="true"></i>카테고리 등록</a>
+            <a href="/admin/categories/new" class="btn-buy sc-add"><i class="bi bi-plus-lg" aria-hidden="true"></i>카테고리 등록</a>
         </div>
 
         <div class="sc-table-wrap">
@@ -32,7 +32,8 @@
                     <td class="sc-row-actions">
                         <div class="ad-actions">
                             <a href="/admin/categories/{{id}}/edit" class="btn-line">수정</a>
-                            <form action="/admin/categories/{{id}}/delete" method="post" onsubmit="return confirm('이 카테고리를 삭제할까요? 되돌릴 수 없어요.')">
+                            <form action="/admin/categories/{{id}}" method="post" onsubmit="return confirm('이 카테고리를 삭제할까요? 되돌릴 수 없어요.')">
+                                <input type="hidden" name="_method" value="delete">
                                 <button type="submit" class="btn-line sc-delete ad-small">삭제</button>
                             </form>
                         </div>

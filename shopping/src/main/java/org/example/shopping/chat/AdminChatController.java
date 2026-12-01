@@ -5,8 +5,7 @@ import lombok.RequiredArgsConstructor;
 import org.example.shopping.users.User;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -16,7 +15,7 @@ public class AdminChatController {
     private final ChatService chatService;
 
     // 어드민 채팅창 리스트
-    @GetMapping("/admin/chat/list")
+    @GetMapping("/admin/chats")
     public String chatList(HttpSession session, Model model) {
         User sessionUser = (User) session.getAttribute("sessionUser");
 
@@ -27,7 +26,7 @@ public class AdminChatController {
         return "/chat/list";
     }
 
-    @GetMapping("/admin/chat/{chatRoomId}")
+    @GetMapping("/admin/chats/{chatRoomId}")
     public String getChatRoom(@PathVariable Long chatRoomId, HttpSession session, Model model) {
         User sessionUser = (User) session.getAttribute("sessionUser");
 

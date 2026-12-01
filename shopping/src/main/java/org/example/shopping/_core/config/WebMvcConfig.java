@@ -32,11 +32,12 @@ public class WebMvcConfig implements WebMvcConfigurer {
                 .excludePathPatterns("/css/**", "/js/**", "/img/**");
 
         registry.addInterceptor(loginInterceptor)
-                .addPathPatterns("/order/**", "/payment/**", "/review/**", "/user/**", "/cart/**", "/products/**", "/api/**")
+                // /user/** 는 내 정보(/user)도 포함한다. 가입(POST /users, /owners)은 이 목록 밖이라 로그인 없이 된다
+                .addPathPatterns("/orders/**", "/order-items/**", "/checkout", "/payments/**", "/payment/**",
+                        "/reviews/**", "/user/**", "/cart/**", "/products/**", "/api/**")
                 .excludePathPatterns(
-                        "/user/login", "/user/join", "/user/email/**", "/user/join/**", "/user/logout", "/user/username-check", "/", "/css/**",
-                        "/static/js/**", "/images/**", "/favicon.io", "/user/popup/**", "/h2-console/**", "/products/{productId}", "/products/{productId}/reviews", "/products/{productId}/reviews",
-                        "/products/{productId}/statistics"
+                        "/user/login", "/user/join", "/user/email/**", "/user/logout",
+                        "/products/{productId}", "/products/{productId}/reviews", "/products/{productId}/statistics"
                 );
 
         registry.addInterceptor(sessionInterceptor)
@@ -47,8 +48,7 @@ public class WebMvcConfig implements WebMvcConfigurer {
 
         registry.addInterceptor(ownerInterceptor)
                 .addPathPatterns("/owner/**")
-                .addPathPatterns("/chatRoom/delete")
-                .excludePathPatterns("/owner/login", "/owner/join");
+                .excludePathPatterns("/owner/join");
     }
 
 

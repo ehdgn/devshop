@@ -28,7 +28,8 @@
                     <td class="sc-muted">{{createdAtText}}</td>
                     <td class="sc-row-actions">
                         {{^admin}}
-                        <form action="/admin/user/{{id}}/delete" method="post" onsubmit="return confirm('이 회원을 삭제할까요? 되돌릴 수 없어요.');">
+                        <form action="/admin/users/{{id}}" method="post" onsubmit="return confirm('이 회원을 삭제할까요? 되돌릴 수 없어요.');">
+                            <input type="hidden" name="_method" value="delete">
                             <button type="submit" class="btn-line sc-delete ad-small">삭제</button>
                         </form>
                         {{/admin}}

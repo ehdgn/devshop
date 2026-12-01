@@ -87,7 +87,7 @@ async function callSendApi() {
     }
 
     try {
-        let response = await fetch("/user/email/send", {
+        let response = await fetch("/user/email/codes", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
@@ -121,7 +121,7 @@ async function callVerifyApi() {
     }
 
     try {
-        let response = await fetch("/user/email/verify", {
+        let response = await fetch("/user/email/verification", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"

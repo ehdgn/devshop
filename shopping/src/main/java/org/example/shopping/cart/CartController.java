@@ -15,7 +15,7 @@ public class CartController {
     private final CartService cartService;
 
     // 장바구니 조회
-    @GetMapping("/cart/list")
+    @GetMapping("/cart")
     public String cartItemList(Model model, HttpSession session, HttpServletResponse response) {
         // 수량 변경·삭제 후 뒤로가기 시 캐시된 예전 상태가 보이지 않도록
         response.setHeader("Cache-Control", "no-store");
@@ -40,25 +40,25 @@ public class CartController {
     }
 
     // 선택된 아이템 제거
-    @PostMapping("/cart/delete-checked")
+    @DeleteMapping("/cart/items/checked")
     public String deleteCheckedItem(HttpSession session) {
         User sessionUser = (User) session.getAttribute("sessionUser");
 
         cartService.removeCheckedCartItem(sessionUser.getId());
-        return "redirect:/cart/list";
+        return "redirect:/cart";
     }
 
     // 아이템 단건 삭제
-    @PostMapping("/cart/{cartItemId}/delete")
+    @DeleteMapping("/cart/items/{cartItemId}")
     public String deleteItem(@PathVariable Long cartItemId, HttpSession session) {
         User sessionUser = (User) session.getAttribute("sessionUser");
 
         cartService.removeCartItem(sessionUser.getId(), cartItemId);
-        return "redirect:/cart/list";
+        return "redirect:/cart";
     }
 
     // 아이템 선택
-    @PutMapping("/cart/items/{cartItemId}")
+    @PatchMapping("/cart/items/{cartItemId}/checked")
     @ResponseBody
     public CartResponse.AmountDTO updateCheck(@PathVariable Long cartItemId, HttpSession session) {
         User sessionUser = (User) session.getAttribute("sessionUser");
@@ -67,7 +67,7 @@ public class CartController {
     }
 
     // 전체 선택/해제
-    @PutMapping("/cart")
+    @PatchMapping("/cart/items/checked")
     @ResponseBody
     public CartResponse.ToggleAllChecksDTO toggleAllChecks(
             HttpSession session,
@@ -80,7 +80,7 @@ public class CartController {
 
 
     // 아이템 개수/옵션 변경
-    @PutMapping("/cart/item/{cartItemId}")
+    @PatchMapping("/cart/items/{cartItemId}/quantity")
     @ResponseBody
     public CartResponse.CartUpdateDTO updateOption(@PathVariable Long cartItemId,
                                @RequestBody CartRequest.UpdateOptionDTO updateOptionDTO,

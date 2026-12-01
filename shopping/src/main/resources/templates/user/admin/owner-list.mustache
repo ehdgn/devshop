@@ -24,12 +24,16 @@
                     <td><span class="sc-badge ad-owner" data-status="{{ownerStatus}}">{{statusLabel}}</span></td>
                     <td class="sc-row-actions">
                         {{#isAPPROVED}}
-                        <form action="/admin/owner/{{id}}/suspension" method="post" onsubmit="return confirm('이 입점사를 정지할까요?');">
+                        <form action="/admin/owners/{{id}}/status" method="post" onsubmit="return confirm('이 입점사를 정지할까요?');">
+                            <input type="hidden" name="_method" value="patch">
+                            <input type="hidden" name="status" value="SUSPENSION">
                             <button type="submit" class="btn-line sc-delete ad-small">정지</button>
                         </form>
                         {{/isAPPROVED}}
                         {{^isAPPROVED}}
-                        <form action="/admin/owner/{{id}}/approve" method="post">
+                        <form action="/admin/owners/{{id}}/status" method="post">
+                            <input type="hidden" name="_method" value="patch">
+                            <input type="hidden" name="status" value="APPROVED">
                             <button type="submit" class="btn-buy ad-small">{{#isWAIT}}승인{{/isWAIT}}{{^isWAIT}}정지 풀기{{/isWAIT}}</button>
                         </form>
                         {{/isAPPROVED}}

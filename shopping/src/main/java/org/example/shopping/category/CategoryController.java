@@ -19,32 +19,32 @@ public class CategoryController {
 
     // ==================== 카테고리 등록 ====================
 
-    @GetMapping("/admin/categories/save")
+    @GetMapping("/admin/categories/new")
     public String saveForm(Model model, HttpSession session) {
         validateAdmin(session);
         model.addAttribute("categories", categoryService.findRootCategories());
         return "category/save-form";
     }
 
-    @PostMapping("/admin/categories/child-save")
+    @PostMapping(value = "/admin/categories", params = "parentId") // 상위 분류를 고르면 하위 분류
     public String childSave(CategoryRequest.SaveChildDTO childDTO, HttpSession session,
                             @RequestParam("imageUrl") MultipartFile imageUrl) {
         validateAdmin(session);
         categoryService.childSave(childDTO, imageUrl);
-        return "redirect:/admin/categories/list";
+        return "redirect:/admin/categories";
     }
 
-    @PostMapping("/admin/categories/parent-save")
+    @PostMapping(value = "/admin/categories", params = "!parentId") // 상위 분류가 없으면 최상위 분류
     public String parentSave(CategoryRequest.SaveParentDTO parentDTO, HttpSession session,
                              @RequestParam("imageUrl") MultipartFile imageUrl) {
         validateAdmin(session);
         categoryService.parentSave(parentDTO, imageUrl);
-        return "redirect:/admin/categories/list";
+        return "redirect:/admin/categories";
     }
 
     // ==================== 카테고리 목록 ====================
 
-    @GetMapping("/admin/categories/list")
+    @GetMapping("/admin/categories")
     public String list(Model model, HttpSession session) {
         validateAdmin(session);
 
@@ -70,22 +70,22 @@ public class CategoryController {
         return "category/edit-form";
     }
 
-    @PostMapping("/admin/categories/{id}/edit")
+    @PutMapping("/admin/categories/{id}")
     public String edit(@PathVariable Long id,
                        CategoryRequest.UpdateDTO dto,
                        HttpSession session) {
         validateAdmin(session);
         categoryService.updateById(id, dto);
-        return "redirect:/admin/categories/list";
+        return "redirect:/admin/categories";
     }
 
     // ==================== 카테고리 삭제 ====================
 
-    @PostMapping("/admin/categories/{id}/delete")
+    @DeleteMapping("/admin/categories/{id}")
     public String delete(@PathVariable Long id, HttpSession session) {
         validateAdmin(session);
         categoryService.deleteById(id);
-        return "redirect:/admin/categories/list";
+        return "redirect:/admin/categories";
     }
 
     // ==================== 사용자용 네비게이션 ====================

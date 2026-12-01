@@ -1,4 +1,4 @@
-<a href="/review/list" class="ct-back mp-back"><i class="bi bi-arrow-left" aria-hidden="true"></i> 내가 쓴 리뷰</a>
+<a href="/reviews" class="ct-back mp-back"><i class="bi bi-arrow-left" aria-hidden="true"></i> 내가 쓴 리뷰</a>
 <h1 class="mp-title">리뷰 상세</h1>
 
 {{#review}}
@@ -12,8 +12,9 @@
 
 {{#isOwner}}
 <div class="mp-panel-actions">
-    <a href="/review/{{reviewId}}/update" class="btn-line">수정</a>
-    <form action="/review/{{reviewId}}/delete" method="post" onsubmit="return confirm('리뷰를 삭제하시겠습니까?')">
+    <a href="/reviews/{{reviewId}}/edit" class="btn-line">수정</a>
+    <form action="/reviews/{{reviewId}}" method="post" onsubmit="return confirm('리뷰를 삭제하시겠습니까?')">
+        <input type="hidden" name="_method" value="delete">
         <button class="btn-line sc-delete">삭제</button>
     </form>
 </div>

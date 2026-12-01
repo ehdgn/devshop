@@ -6,12 +6,12 @@
             <h1>밤 11시,<br>개발자의 책상</h1>
             <p>조용한 키보드와 따뜻한 조명, 입점 판매자들이 직접 고른 책상 용품을 모았어요.</p>
             <div class="chip-row">
-                {{#category}}<a href="/category/{{id}}" class="chip">{{categoryName}}</a>{{/category}}
+                {{#category}}<a href="/categories/{{id}}" class="chip">{{categoryName}}</a>{{/category}}
             </div>
         </div>
         <div class="intro-mosaic">
             {{#category}}
-                <a href="/category/{{id}}" class="mosaic-cell">
+                <a href="/categories/{{id}}" class="mosaic-cell">
                     {{#imageUrl}}<img src="{{imageUrl}}" alt="">{{/imageUrl}}
                     <span>{{categoryName}}</span>
                 </a>

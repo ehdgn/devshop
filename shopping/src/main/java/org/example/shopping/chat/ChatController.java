@@ -9,8 +9,7 @@ import org.springframework.messaging.handler.annotation.MessageMapping;
 import org.springframework.messaging.simp.SimpMessageHeaderAccessor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
@@ -24,7 +23,7 @@ public class ChatController {
 
 
     // 내 채팅방 조회
-    @GetMapping("/owner/chatRoom/me")
+    @GetMapping("/owner/chat")
     public String findMyChatRoom(HttpSession session, Model model) {
         User sessionUser = (User) session.getAttribute("sessionUser");
 
@@ -46,7 +45,7 @@ public class ChatController {
         return "chat/index";
     }
 
-    @PostMapping("/chatRoom/delete")
+    @DeleteMapping("/owner/chat")
     public String deleteChatRoom(HttpSession session) {
         User sessionUser = (User) session.getAttribute("sessionUser");
 

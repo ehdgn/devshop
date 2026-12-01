@@ -5,7 +5,7 @@
         <h1 id="join-title" class="auth-title">회원가입</h1>
         <p class="auth-sub">판매자로 입점하시나요? <a href="/owner/join" class="text-link">입점 신청하기</a></p>
 
-        <form action="/user/join" method="post" class="mp-form" onsubmit="return handleFormSubmit()">
+        <form action="/users" method="post" class="mp-form" onsubmit="return handleFormSubmit()">
             {{> user/join-account-fields }}
 
             <div class="mp-field">

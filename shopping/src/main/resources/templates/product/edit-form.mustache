@@ -7,7 +7,8 @@
         <a href="/owner/products/{{product.id}}" class="mp-more mp-back"><i class="bi bi-chevron-left" aria-hidden="true"></i> 상품으로 돌아가기</a>
         <h1 class="mp-title">상품 수정</h1>
 
-        <form action="/owner/products/{{product.id}}/edit" method="post" enctype="multipart/form-data" id="editForm" class="mp-form sc-form">
+        <form action="/owner/products/{{product.id}}" method="post" enctype="multipart/form-data" id="editForm" class="mp-form sc-form">
+            <input type="hidden" name="_method" value="put">
             {{#product.thumbnailUrl}}<input type="hidden" name="existingThumbnail" value="{{product.thumbnailUrl}}">{{/product.thumbnailUrl}}
 
             <div class="mp-panel sc-fields">
@@ -66,7 +67,8 @@
                 <strong>상품 삭제</strong>
                 <p>삭제하면 되돌릴 수 없어요.</p>
             </div>
-            <form action="/owner/products/{{product.id}}/delete" method="post" onsubmit="return confirm('이 상품을 삭제할까요? 되돌릴 수 없어요.');">
+            <form action="/owner/products/{{product.id}}" method="post" onsubmit="return confirm('이 상품을 삭제할까요? 되돌릴 수 없어요.');">
+                <input type="hidden" name="_method" value="delete">
                 <button type="submit" class="btn-line sc-delete">상품 삭제</button>
             </form>
         </div>

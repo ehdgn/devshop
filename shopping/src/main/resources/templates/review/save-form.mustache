@@ -1,5 +1,6 @@
 <h1 class="mp-title">리뷰 쓰기</h1>
-<form action="/review/{{productId}}/save" method="post" enctype="multipart/form-data" class="mp-panel mp-form">
+<form action="/reviews" method="post" enctype="multipart/form-data" class="mp-panel mp-form">
+    <input type="hidden" name="productId" value="{{productId}}">
     <fieldset class="mp-field">
         <legend>상품은 만족스러우셨나요?</legend>
         <div class="mp-rate">

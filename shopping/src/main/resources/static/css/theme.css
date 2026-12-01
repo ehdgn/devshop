@@ -165,6 +165,9 @@ a:hover { color: inherit; }
 .header-actions { display: flex; align-items: center; gap: 18px; flex-shrink: 0; }
 .text-action { font-size: 14px; color: var(--sub); }
 .text-action:hover { color: var(--ink); }
+/* 로그아웃은 POST 폼이라 버튼을 링크처럼 보이게 한다 */
+.logout-form { display: inline; margin: 0; }
+.logout-form button { padding: 0; border: 0; background: none; font-family: inherit; cursor: pointer; }
 .icon-action { display: flex; flex-direction: column; align-items: center; gap: 1px; font-size: 11px; color: var(--ink); }
 .icon-action i { font-size: 21px; line-height: 1; }
 .btn-pill {

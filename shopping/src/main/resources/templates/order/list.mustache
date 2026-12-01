@@ -1,7 +1,7 @@
-<form action="/order/list" class="mp-search" role="search">
+<form action="/orders" class="mp-search" role="search">
     <i class="bi bi-search" aria-hidden="true"></i>
     <input type="search" name="keyword" value="{{#keyword}}{{keyword}}{{/keyword}}" placeholder="상품 이름으로 찾기" aria-label="주문 검색">
-    {{#keyword}}<a href="/order/list" class="mp-search-reset">전체 보기</a>{{/keyword}}
+    {{#keyword}}<a href="/orders" class="mp-search-reset">전체 보기</a>{{/keyword}}
 </form>
 
 {{#orderList}}
@@ -11,7 +11,7 @@
             <strong>{{orderedAt}}</strong>
             <span>주문번호 {{orderNumber}}</span>
         </div>
-        <a href="/order/detail?orderId={{id}}">주문 상세 <i class="bi bi-chevron-right" aria-hidden="true"></i></a>
+        <a href="/orders/{{id}}">주문 상세 <i class="bi bi-chevron-right" aria-hidden="true"></i></a>
     </header>
 
     {{#orderItems}}
@@ -25,7 +25,7 @@
         <div class="mp-order-actions">
             <button type="button" class="btn-buy confirmBtn" data-item-id="{{id}}">구매확정</button>
             <button type="button" class="btn-line refundBtn" data-item-id="{{id}}">반품 신청</button>
-            <a href="/review/{{productId}}/save" class="btn-line reviewBtn">리뷰 쓰기</a>
+            <a href="/reviews/new?productId={{productId}}" class="btn-line reviewBtn">리뷰 쓰기</a>
         </div>
     </div>
     {{/orderItems}}
@@ -57,9 +57,9 @@
 
     document.querySelectorAll('.mp-order-item').forEach(item => renderStatus(item, item.dataset.status));
 
-    async function postItem(url, body) {
+    async function sendItem(url, body, method = 'POST') {
         const response = await fetch(url, {
-            method: 'POST',
+            method: method,
             headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
             body: body ? JSON.stringify(body) : undefined
         });
@@ -72,7 +72,7 @@
     document.querySelectorAll('.confirmBtn').forEach(btn => btn.addEventListener('click', async () => {
         if (!confirm("구매확정 하시겠습니까?")) return;
         try {
-            if (await postItem(`/order/items/${btn.dataset.itemId}/confirm`)) renderStatus(btn.closest('.mp-order-item'), 'CONFIRMED');
+            if (await sendItem(`/order-items/${btn.dataset.itemId}/confirmation`, undefined, 'PUT')) renderStatus(btn.closest('.mp-order-item'), 'CONFIRMED');
         } catch (e) {
             alert("오류가 발생했습니다. " + e.message);
         }
@@ -83,7 +83,7 @@
         if (!reason) return;
         if (!confirm("반품하시겠습니까?")) return;
         try {
-            if (await postItem(`/order/items/${btn.dataset.itemId}/refund`, {reason: reason, amount: null})) {
+            if (await sendItem(`/order-items/${btn.dataset.itemId}/refunds`, {reason: reason, amount: null})) {
                 renderStatus(btn.closest('.mp-order-item'), 'REFUNDED');
                 alert("환불이 완료되었습니다.");
             }
