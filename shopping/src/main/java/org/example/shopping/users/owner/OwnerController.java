@@ -18,9 +18,7 @@ import org.example.shopping.users.user.UserService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -37,13 +35,6 @@ public class OwnerController {
     private final ValidationUtils validationUtils;
 
 
-    // 로그아웃
-    @GetMapping("/owner/logout")
-    public String logout(HttpSession session) {
-        session.invalidate();
-        return "redirect:/";
-    }
-
     // ---------------------------------------- //
 
     // 회원가입 화면 요청
@@ -53,7 +44,7 @@ public class OwnerController {
         return "user/owner/join-form";
     }
 
-    @PostMapping("/owner/join")
+    @PostMapping("/owners")
     public String signUp(
             @Validated(ValidationGroups.OwnerSignUpOrderGroup.class) @ModelAttribute OwnerRequest.OwnerSignUpDTO ownerSignUpDTO,
             BindingResult bindingResult
@@ -73,7 +64,7 @@ public class OwnerController {
     // 판매자도 회원과 같은 내 정보 수정 화면을 쓴다 (판매자 전용 화면은 없다)
     @GetMapping("/owner/update")
     public String userUpdateView() {
-        return "redirect:/user/update";
+        return "redirect:/user/edit";
     }
 
     @GetMapping("/owner/dashboard")

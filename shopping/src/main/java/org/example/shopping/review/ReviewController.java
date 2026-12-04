@@ -4,14 +4,13 @@ import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import jakarta.validation.Valid;
 import org.example.shopping._core.utils.ValidationUtils;
+import org.example.shopping._core.errors.exception.Exception400;
 import org.springframework.validation.BindingResult;
 import org.example.shopping.product.ProductService;
 import org.example.shopping.users.User;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -23,8 +22,8 @@ public class ReviewController {
     private final ValidationUtils validationUtils;
 
     // 리뷰 저장 화면 요청 (로그인 필요)
-    @GetMapping("/review/{productId}/save")
-    public String saveForm(@PathVariable Long productId, Model model,
+    @GetMapping("/reviews/new")
+    public String saveForm(@RequestParam Long productId, Model model,
                            HttpSession session
     ) {
         User sessionUser = (User) session.getAttribute("sessionUser");
@@ -35,16 +34,19 @@ public class ReviewController {
     }
 
 
-    @PostMapping("/review/{productId}/save")
+    @PostMapping("/reviews")
     // 리뷰 DTO 의 검사(별점 1~5, 내용 150자)는 기본 그룹이라 @Valid 로 돌린다
     // (전에는 ReviewOrderGroup 이 DTO 클래스만 가리켜 검사가 하나도 실행되지 않았다)
-    public String saveReview(@PathVariable Long productId, @Valid ReviewRequest.SaveDTO saveDTO, BindingResult bindingResult, HttpSession session) {
+    public String saveReview(@Valid ReviewRequest.SaveDTO saveDTO, BindingResult bindingResult, HttpSession session) {
         validationUtils.validationChecker(bindingResult);
+        if (saveDTO.getProductId() == null) {
+            throw new Exception400("상품 정보가 없습니다.");
+        }
         User sessionUser = (User) session.getAttribute("sessionUser");
 
-        reviewService.createReview(productId, saveDTO, sessionUser);
+        reviewService.createReview(saveDTO.getProductId(), saveDTO, sessionUser);
 
-        return "redirect:/review/list";
+        return "redirect:/reviews";
     }
 
 
@@ -68,7 +70,7 @@ public class ReviewController {
 
 
     // 내 리뷰 목록 조회
-    @GetMapping("/review/list")
+    @GetMapping("/reviews")
     public String findAll(Model model, HttpSession session) {
 
         User sessionUser = (User) session.getAttribute("sessionUser");
@@ -79,7 +81,7 @@ public class ReviewController {
     }
 
     // 리뷰 상세 조회
-    @GetMapping("/review/{reviewId}")
+    @GetMapping("/reviews/{reviewId}")
     public String findById(@PathVariable Long reviewId, Model model, HttpSession session) {
 
         User sessionUser = (User) session.getAttribute("sessionUser");
@@ -97,7 +99,7 @@ public class ReviewController {
     }
 
     // 리뷰 수정 화면 요청 (로그인 필요)
-    @GetMapping("/review/{reviewId}/update")
+    @GetMapping("/reviews/{reviewId}/edit")
     public String updateForm(@PathVariable Long reviewId, Model model, HttpSession session) {
         User sessionUser = (User) session.getAttribute("sessionUser");
 
@@ -108,7 +110,7 @@ public class ReviewController {
     }
 
     // 리뷰 수정 (로그인 필요)
-    @PostMapping("/review/{reviewId}/update")
+    @PutMapping("/reviews/{reviewId}")
     public String updateProc(
             @PathVariable Long reviewId,
             ReviewRequest.UpdateDTO updateDTO,
@@ -119,11 +121,11 @@ public class ReviewController {
 
         reviewService.updateReview(updateDTO, reviewId, sessionUser.getId());
 
-        return "redirect:/review/list";
+        return "redirect:/reviews";
     }
 
     // 리뷰 삭제 (로그인 필요)
-    @PostMapping("/review/{reviewId}/delete")
+    @DeleteMapping("/reviews/{reviewId}")
     public String delete(
             @PathVariable Long reviewId,
             HttpSession session
@@ -131,11 +133,11 @@ public class ReviewController {
         User sessionUser = (User) session.getAttribute("sessionUser");
 
         reviewService.deleteReview(reviewId, sessionUser.getId());
-        return "redirect:/review/list";
+        return "redirect:/reviews";
     }
 
     // 리뷰 이미지 삭제
-    @PostMapping("/review/{reviewId}/review-image/delete")
+    @DeleteMapping("/reviews/{reviewId}/image")
     public String deleteReviewImage(
             @PathVariable Long reviewId,
             HttpSession session
@@ -143,6 +145,6 @@ public class ReviewController {
         User sessionUser = (User) session.getAttribute("sessionUser");
         reviewService.deleteReviewImage(reviewId, sessionUser.getId());
         // 사진 삭제 버튼은 리뷰 수정 화면에 있다 (전에는 없는 경로 변수 {id} 로 보내 오류가 났다)
-        return "redirect:/review/" + reviewId + "/update";
+        return "redirect:/reviews/" + reviewId + "/edit";
     }
 }

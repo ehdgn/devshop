@@ -64,7 +64,8 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     @Query("SELECT p.owner.id, COUNT(p) FROM Product p GROUP BY p.owner.id")
     List<Object[]> countGroupByOwner();
 
-    Optional<Product> findByOwnerId(Long ownerId);
+    // 입점사는 상품이 여러 개라 목록으로 받는다 (Optional 이면 2개 이상일 때 오류)
+    List<Product> findByOwnerId(Long ownerId);
 
     @Query("SELECT p FROM Product p JOIN FETCH p.owner WHERE p.status = :status AND p.owner.id = :id")
     List<Product> findByStatusWithUser(@Param("status") ProductStatus status, @Param("id") Long ownerId);

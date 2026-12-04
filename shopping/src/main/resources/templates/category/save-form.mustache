@@ -4,11 +4,11 @@
     {{> layout/admin-nav}}
 
     <section class="mp-body">
-        <a href="/admin/categories/list" class="mp-more mp-back"><i class="bi bi-chevron-left" aria-hidden="true"></i> 카테고리 목록</a>
+        <a href="/admin/categories" class="mp-more mp-back"><i class="bi bi-chevron-left" aria-hidden="true"></i> 카테고리 목록</a>
         <h1 class="mp-title">카테고리 등록</h1>
 
         <div class="sc-grid">
-            <form action="/admin/categories/parent-save" method="post" enctype="multipart/form-data" class="mp-panel mp-form sc-form">
+            <form action="/admin/categories" method="post" enctype="multipart/form-data" class="mp-panel mp-form sc-form">
                 <header class="sc-panel-head"><h2>대분류</h2></header>
                 <label class="mp-field">
                     <span>이름 <em class="req-star">*</em></span>
@@ -25,7 +25,7 @@
                 <div class="mp-form-actions"><button type="submit" class="btn-buy">대분류 추가</button></div>
             </form>
 
-            <form action="/admin/categories/child-save" method="post" enctype="multipart/form-data" class="mp-panel mp-form sc-form">
+            <form action="/admin/categories" method="post" enctype="multipart/form-data" class="mp-panel mp-form sc-form">
                 <header class="sc-panel-head"><h2>소분류</h2></header>
                 <label class="mp-field">
                     <span>상위 카테고리 <em class="req-star">*</em></span>

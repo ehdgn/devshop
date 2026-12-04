@@ -1,16 +1,18 @@
-<a href="/review/{{reviewId}}" class="ct-back mp-back"><i class="bi bi-arrow-left" aria-hidden="true"></i> 리뷰로 돌아가기</a>
+<a href="/reviews/{{reviewId}}" class="ct-back mp-back"><i class="bi bi-arrow-left" aria-hidden="true"></i> 리뷰로 돌아가기</a>
 <h1 class="mp-title">리뷰 수정</h1>
 
 {{#review.reviewImage}}
 <div class="mp-panel mp-photo-row">
     <img src="/images/{{review.reviewImage}}" alt="지금 리뷰 사진" class="mp-review-photo">
-    <form action="/review/{{reviewId}}/review-image/delete" method="post" onsubmit="return confirm('리뷰 사진을 삭제하시겠습니까?')">
+    <form action="/reviews/{{reviewId}}/image" method="post" onsubmit="return confirm('리뷰 사진을 삭제하시겠습니까?')">
+        <input type="hidden" name="_method" value="delete">
         <button type="submit" class="btn-line sc-delete">사진 삭제</button>
     </form>
 </div>
 {{/review.reviewImage}}
 
-<form action="/review/{{reviewId}}/update" method="post" enctype="multipart/form-data" class="mp-panel mp-form">
+<form action="/reviews/{{reviewId}}" method="post" enctype="multipart/form-data" class="mp-panel mp-form">
+    <input type="hidden" name="_method" value="put">
     <fieldset class="mp-field">
         <legend>별점</legend>
         <div class="mp-rate">
@@ -34,7 +36,7 @@
     </label>
 
     <div class="mp-form-actions">
-        <a href="/review/{{reviewId}}" class="btn-line">취소</a>
+        <a href="/reviews/{{reviewId}}" class="btn-line">취소</a>
         <button type="submit" class="btn-buy">수정 완료</button>
     </div>
 </form>

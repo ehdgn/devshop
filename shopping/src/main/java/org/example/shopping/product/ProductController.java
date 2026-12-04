@@ -37,7 +37,7 @@ public class ProductController {
         return "layout/index";
     }
 
-    @GetMapping("/category/{categoryId}")
+    @GetMapping("/categories/{categoryId}")
     public String categoryMain(@PathVariable Long categoryId, Model model) {
         List<ProductResponse.MainCardDTO> products = productService.findByCategoryIdForMain(categoryId);
         CategoryResponse.DetailDTO category = categoryService.findById(categoryId);
@@ -67,7 +67,7 @@ public class ProductController {
         return "user/owner/product-list";
     }
 
-    @GetMapping("/owner/products/save")
+    @GetMapping("/owner/products/new")
     public String saveForm(Model model, HttpSession session) {
         getOwnerUser(session);
         List<CategoryResponse.ListDTO> categoryList = categoryService.findAll();
@@ -75,7 +75,7 @@ public class ProductController {
         return "user/owner/product-save";
     }
 
-    @PostMapping("/owner/products/save")
+    @PostMapping("/owner/products")
     public String save(
             ProductRequest.SaveDTO dto,
             @RequestParam("thumbnail") MultipartFile thumbnail,
@@ -86,7 +86,7 @@ public class ProductController {
         return "redirect:/owner/products";
     }
 
-    @GetMapping("/owner/products/search")
+    @GetMapping(value = "/owner/products", params = "keyword") // 검색어가 있으면 검색 결과
     public String ownerSearch(
             @RequestParam(value = "keyword", required = false) String keyword,
             @RequestParam(value = "status", required = false) ProductStatus status,
@@ -129,7 +129,7 @@ public class ProductController {
         return "product/edit-form";
     }
 
-    @PostMapping("/owner/products/{id}/edit")
+    @PutMapping("/owner/products/{id}")
     public String edit(
             @PathVariable Long id,
             ProductRequest.UpdateDTO dto,
@@ -143,7 +143,7 @@ public class ProductController {
         return "redirect:/owner/products/" + id;
     }
 
-    @PostMapping("/owner/products/{id}/delete")
+    @DeleteMapping("/owner/products/{id}")
     public String delete(@PathVariable Long id, HttpSession session, RedirectAttributes redirectAttributes) {
         User sessionUser = getOwnerUser(session);
         productService.deleteById(id, sessionUser.getId());
@@ -172,7 +172,7 @@ public class ProductController {
     }
 
 
-    @GetMapping("/admin/products/search")
+    @GetMapping(value = "/admin/products", params = "keyword") // 검색어가 있으면 검색 결과
     public String adminSearch(
             @RequestParam(value = "keyword", required = false) String keyword,
             Model model,

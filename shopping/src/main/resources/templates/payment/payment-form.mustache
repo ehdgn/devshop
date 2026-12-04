@@ -33,11 +33,12 @@
             </dl>
             <p class="ct-total"><span>최종 결제 금액</span><strong><span data-won>{{totalAmount}}</span>원</strong></p>
 
-            <form action="/payment/cart/{{cartId}}" method="post" class="pay-buttons">
+            <form action="/payments" method="post" class="pay-buttons">
+                <input type="hidden" name="cartId" value="{{cartId}}">
                 <button type="button" id="tossPayButton" class="btn-buy ct-order">토스페이로 결제</button>
                 {{#mockEnabled}}<button type="submit" name="method" value="MOCK" class="btn-line ct-order-sub">모의 결제 (테스트용)</button>{{/mockEnabled}}
             </form>
-            <a href="/cart/list" class="ct-back"><i class="bi bi-arrow-left" aria-hidden="true"></i> 장바구니로 돌아가기</a>
+            <a href="/cart" class="ct-back"><i class="bi bi-arrow-left" aria-hidden="true"></i> 장바구니로 돌아가기</a>
         </aside>
     </div>
     {{/cartPayment}}

@@ -12,12 +12,11 @@ import org.example.shopping.users.dto.UserResponse;
 import org.example.shopping.users.owner.OwnerService;
 import org.example.shopping.users.owner.dto.OwnerResponse;
 import org.example.shopping.users.user.UserService;
+import org.example.shopping._core.errors.exception.Exception400;
+import org.example.shopping.users.enums.OwnerStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -47,7 +46,7 @@ public class AdminController {
         return "user/admin/main";
     }
 
-    @GetMapping("/admin/list")
+    @GetMapping("/admin/users")
     public String userList(HttpSession session, Model model) {
         User sessionUser = (User) session.getAttribute("sessionUser");
         List<UserResponse.UserList> userList = userService.userList();
@@ -59,16 +58,16 @@ public class AdminController {
 
 
     // 회원삭제
-    @PostMapping("/admin/user/{userId}/delete")
+    @DeleteMapping("/admin/users/{userId}")
     public String deleteUser(HttpSession session,@PathVariable Long userId){
         User sessionUser= (User) session.getAttribute("sessionUser");
         userService.deleteUser(userId);
-        return "redirect:/admin/list";
+        return "redirect:/admin/users";
     }
 
 
     // owner 전체 조회
-    @GetMapping("/admin/owner/list")
+    @GetMapping("/admin/owners")
     public String ownerList(HttpSession session, Model model) {
         User sessionUser = (User) session.getAttribute("sessionUser");
         List<OwnerResponse.OwnerList> ownerList = ownerService.ownerList();
@@ -77,25 +76,20 @@ public class AdminController {
         return "/user/admin/owner-list";
     }
 
-    // 입점사 승인상태변경
-    @PostMapping("/admin/owner/{ownerId}/approve")
-    public String approveStatus(HttpSession session, @PathVariable Long ownerId) {
-        User sessionUser = (User) session.getAttribute("sessionUser");
-        ownerService.approveStatus(ownerId);
+    // 입점사 상태 변경: 승인(APPROVED) 또는 정지(SUSPENSION)
+    @PatchMapping("/admin/owners/{ownerId}/status")
+    public String changeOwnerStatus(@PathVariable Long ownerId, @RequestParam OwnerStatus status) {
+        switch (status) {
+            case APPROVED -> ownerService.approveStatus(ownerId);
+            case SUSPENSION -> ownerService.suspensionStatus(ownerId);
+            default -> throw new Exception400("바꿀 수 없는 상태입니다.");
+        }
 
-        return "redirect:/admin/owner/list";
-    }
-    // 입점사 정지상태변경
-    @PostMapping("/admin/owner/{ownerId}/suspension")
-    public String suspensionStatus(HttpSession session, @PathVariable Long ownerId) {
-        User sessionUser = (User) session.getAttribute("sessionUser");
-        ownerService.suspensionStatus(ownerId);
-
-        return "redirect:/admin/owner/list";
+        return "redirect:/admin/owners";
     }
 
     // 입점사 상세 조회
-    @GetMapping("/admin/owner/{ownerId}/detail")
+    @GetMapping("/admin/owners/{ownerId}")
     @ResponseBody
     public OwnerResponse.OwnerDetail ownerDetail(@PathVariable Long ownerId) {
         return ownerService.ownerDetail(ownerId);

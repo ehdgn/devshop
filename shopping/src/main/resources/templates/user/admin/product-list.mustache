@@ -6,7 +6,7 @@
     <section class="mp-body">
         <h1 class="mp-title">상품</h1>
 
-        <form action="/admin/products/search" method="get" class="mp-search" role="search">
+        <form action="/admin/products" method="get" class="mp-search" role="search">
             <i class="bi bi-search" aria-hidden="true"></i>
             <input type="search" name="keyword" value="{{#keyword}}{{keyword}}{{/keyword}}" placeholder="상품 이름으로 찾기" aria-label="상품 검색" required>
             {{#keyword}}<a href="/admin/products" class="mp-search-reset">전체 보기</a>{{/keyword}}

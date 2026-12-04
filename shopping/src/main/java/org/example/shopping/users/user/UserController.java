@@ -74,7 +74,7 @@ public class UserController {
     // ---------------------------------------- //
 
     // 로그아웃
-    @GetMapping("/user/logout")
+    @PostMapping("/user/logout") // 링크(GET)만으로 로그아웃되지 않게
     public String logout(HttpSession session) {
         session.invalidate();
         return "redirect:/";
@@ -89,7 +89,7 @@ public class UserController {
         return "user/join-form";
     }
 
-    @PostMapping("/user/join")
+    @PostMapping("/users")
     public String signUp(
             @Validated(ValidationGroups.SignUpOrderGroup.class) @ModelAttribute UserRequest.SignUpDTO signUpDTO, BindingResult bindingResult
     ) {
@@ -136,7 +136,7 @@ public class UserController {
     // ---------------------------------------- //
 
     // 회원정보 수정 화면 요청
-    @GetMapping("/user/update")
+    @GetMapping("/user/edit")
     public String userUpdateView(
             HttpSession session,
             Model model
@@ -160,7 +160,7 @@ public class UserController {
     }
 
     // 회원정보 수정 기능 요청
-    @PostMapping("/user/update")
+    @PutMapping("/user")
     public String userUpdate(
             @Validated(ValidationGroups.UpdateOrderGroup.class) @ModelAttribute UserRequest.UpdateDTO updateDTO,
             BindingResult bindingResult, HttpSession session

@@ -5,7 +5,7 @@
     <nav class="pd-crumb" aria-label="현재 위치">
         <a href="/">홈</a>
         <i class="bi bi-chevron-right" aria-hidden="true"></i>
-        <a href="/category/{{categoryId}}">{{categoryName}}</a>
+        <a href="/categories/{{categoryId}}">{{categoryName}}</a>
     </nav>
 
     <div class="pd-top">
@@ -112,7 +112,7 @@
     });
     // 결제는 장바구니 단위로만 되어 있어서, 바로구매 = 담고 장바구니로 이동
     document.querySelector('.pd-now').addEventListener('click', async () => {
-        if (await addCart()) location.href = '/cart/list';
+        if (await addCart()) location.href = '/cart';
     });
 
     async function addCart() {

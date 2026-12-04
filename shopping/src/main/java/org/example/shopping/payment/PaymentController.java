@@ -24,7 +24,7 @@ public class PaymentController {
     private final Environment env;
 
     // 결제 생성
-    @GetMapping("/payment")
+    @GetMapping("/checkout")
     public String createPaymentForm(
             HttpSession session,
             Long cartId,
@@ -33,7 +33,7 @@ public class PaymentController {
         User sessionUser = (User) session.getAttribute("sessionUser");
         // 결제 화면은 장바구니에서만 들어온다: 번호 없이 오면 화면이 그려지지 않아 500 이 났다
         if (cartId == null) {
-            return "redirect:/cart/list";
+            return "redirect:/cart";
         }
         PaymentResponse.CartPaymentDTO cartPayment = paymentService.getCartInfo(cartId, sessionUser.getId());
         model.addAttribute("cartPayment", cartPayment);
@@ -49,11 +49,11 @@ public class PaymentController {
     // ============================================================================================================
 
     // MOCK 결제
-    @PostMapping("/payment/cart/{cartId}")
-    public String createPayment(PaymentRequest.CreateDTO createDTO, HttpSession session, @PathVariable Long cartId) {
+    @PostMapping("/payments")
+    public String createPayment(PaymentRequest.CreateDTO createDTO, HttpSession session, @RequestParam Long cartId) {
         User sessionUser = (User) session.getAttribute("sessionUser");
         paymentService.createPayment(createDTO, sessionUser, cartId);
-        return "redirect:/order/list"; // 모의 결제도 결과를 바로 볼 수 있게 주문 내역으로
+        return "redirect:/orders"; // 모의 결제도 결과를 바로 볼 수 있게 주문 내역으로
 
     }
 
@@ -90,7 +90,7 @@ public class PaymentController {
     //==============================================================================================================================
 
     // 주문 상품 단위 환불 (결제는 부분취소)
-    @PostMapping("/order/items/{id}/refund")
+    @PostMapping("/order-items/{id}/refunds")
     @ResponseBody
     public ResponseEntity<PaymentResponse.SingleRefundDTO> refund(@PathVariable(name = "id") Long orderItemId,
                                                                   HttpSession session,
@@ -104,7 +104,7 @@ public class PaymentController {
         return ResponseEntity.ok().body(response);
     }
 
-    @PostMapping("/order/items/{id}/confirm")
+    @PutMapping("/order-items/{id}/confirmation")
     @ResponseBody
     public ResponseEntity<Void> confirmPurchase(@PathVariable(name = "id") Long orderItemId,
                                              HttpSession session) {

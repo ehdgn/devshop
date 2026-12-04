@@ -6,10 +6,10 @@
     <section class="mp-body">
         <div class="sc-titlebar">
             <h1 class="mp-title">상품 관리</h1>
-            <a href="/owner/products/save" class="btn-buy sc-add"><i class="bi bi-plus-lg" aria-hidden="true"></i>상품 등록</a>
+            <a href="/owner/products/new" class="btn-buy sc-add"><i class="bi bi-plus-lg" aria-hidden="true"></i>상품 등록</a>
         </div>
 
-        <form action="/owner/products/search" method="get" class="mp-search" role="search">
+        <form action="/owner/products" method="get" class="mp-search" role="search">
             <i class="bi bi-search" aria-hidden="true"></i>
             <input type="search" name="keyword" value="{{#keyword}}{{keyword}}{{/keyword}}" placeholder="상품 이름으로 찾기" aria-label="상품 검색" required>
             {{#keyword}}<a href="/owner/products" class="mp-search-reset">전체 보기</a>{{/keyword}}
@@ -55,7 +55,7 @@
         <div class="pd-empty">
             <i class="bi bi-box-seam" aria-hidden="true"></i>
             <p>{{#keyword}}'{{keyword}}'에 맞는 상품이 없어요.{{/keyword}}{{^keyword}}아직 등록한 상품이 없어요.{{/keyword}}</p>
-            <a href="/owner/products/save" class="btn-line ct-empty-link">첫 상품 등록하기</a>
+            <a href="/owner/products/new" class="btn-line ct-empty-link">첫 상품 등록하기</a>
         </div>
         {{/products}}
     </section>
