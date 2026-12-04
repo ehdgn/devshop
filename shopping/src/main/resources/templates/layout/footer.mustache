@@ -42,6 +42,27 @@
 </script>
 
 <script>
+    // 헤더 장바구니 배지를 서버가 알려 준 개수로 바꾼다 (상품 담기 뒤에도 쓴다)
+    function updateCartBadge(data) {
+        const badge = document.getElementById('cartBadge');
+        if (!badge || !data) return;
+        badge.textContent = data.cartCountLabel;
+        badge.setAttribute('aria-label', `담긴 상품 ${data.cartCountLabel}개`);
+        badge.hidden = !data.hasCartItems;
+    }
+
+    // 뒤로가기로 예전 화면이 되살아나면(브라우저 캐시) 배지가 담기 전 숫자로 보인다: 지금 개수를 다시 받아 온다
+    window.addEventListener('pageshow', function (e) {
+        const nav = performance.getEntriesByType('navigation')[0];
+        if (!document.getElementById('cartBadge') || !(e.persisted || (nav && nav.type === 'back_forward'))) return;
+        fetch('/cart/count', {headers: {'Accept': 'application/json'}})
+            .then(r => r.ok ? r.json() : null)
+            .then(updateCartBadge)
+            .catch(() => {});
+    });
+</script>
+
+<script>
     // data-won 이 붙은 금액에 천 단위 쉼표를 넣는다 (서버가 숫자 그대로 넘기는 화면용)
     document.querySelectorAll("[data-won]").forEach(function (el) {
         var n = Number(el.textContent.trim());

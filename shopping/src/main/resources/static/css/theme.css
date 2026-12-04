@@ -170,6 +170,10 @@ a:hover { color: inherit; }
 .logout-form button { padding: 0; border: 0; background: none; font-family: inherit; cursor: pointer; }
 .icon-action { display: flex; flex-direction: column; align-items: center; gap: 1px; font-size: 11px; color: var(--ink); }
 .icon-action i { font-size: 21px; line-height: 1; }
+/* 장바구니 개수 배지: 0개면 숨김(hidden) */
+.cart-action { position: relative; }
+.cart-badge { position: absolute; top: -6px; left: 50%; margin-left: 4px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--buy); color: var(--on-fill); font-size: 11px; font-weight: 800; line-height: 18px; text-align: center; }
+.cart-badge[hidden] { display: none; }
 .btn-pill {
     display: inline-flex; align-items: center; height: 36px; padding: 0 16px;
     border-radius: 999px; background: var(--ink); color: var(--on-fill); font-size: 14px; font-weight: 600;

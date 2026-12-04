@@ -34,7 +34,7 @@
                 {{#isOwner}}<a href="/owner/dashboard" class="text-action">판매자 센터</a>{{/isOwner}}
                 {{^isAdmin}}
                     <a href="/orders" class="icon-action"><i class="bi bi-person"></i><span>마이</span></a>
-                    <a href="/cart" class="icon-action"><i class="bi bi-bag"></i><span>장바구니</span></a>
+                    <a href="/cart" class="icon-action cart-action"><i class="bi bi-bag"></i><span>장바구니</span><b class="cart-badge" id="cartBadge" aria-label="담긴 상품 {{#cartCountLabel}}{{cartCountLabel}}{{/cartCountLabel}}개" {{^hasCartItems}}hidden{{/hasCartItems}}>{{#cartCountLabel}}{{cartCountLabel}}{{/cartCountLabel}}</b></a>
                 {{/isAdmin}}
                 <form action="/user/logout" method="post" class="logout-form"><button type="submit" class="text-action">로그아웃</button></form>
             {{/sessionUser}}

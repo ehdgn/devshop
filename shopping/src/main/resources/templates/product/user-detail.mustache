@@ -127,7 +127,11 @@
                     quantity: document.getElementById('quantity').value
                 })
             });
-            if (response.ok) return true;
+            if (response.ok) {
+                // 헤더 장바구니 배지를 새 개수로 (updateCartBadge 는 푸터 공통 스크립트)
+                updateCartBadge(await response.json().catch(() => null));
+                return true;
+            }
             const errorData = await response.json().catch(() => ({}));
             alert(errorData.message || "오류가 발생하였습니다.");
             return false;
