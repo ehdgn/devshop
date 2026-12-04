@@ -125,7 +125,17 @@
                     quantity: document.getElementById('quantity').value
                 })
             });
-            if (response.ok) return true;
+            if (response.ok) {
+                // 헤더 장바구니 배지를 새 개수로
+                const data = await response.json().catch(() => null);
+                const badge = document.getElementById('cartBadge');
+                if (data && badge) {
+                    badge.textContent = data.cartCountLabel;
+                    badge.setAttribute('aria-label', `담긴 상품 ${data.cartCountLabel}개`);
+                    badge.hidden = false;
+                }
+                return true;
+            }
             const errorData = await response.json().catch(() => ({}));
             alert(errorData.message || "오류가 발생하였습니다.");
             return false;

@@ -3,11 +3,14 @@ package org.example.shopping.cart;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
+import org.example.shopping._core.interceptor.SessionInterceptor;
 import org.example.shopping.users.User;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.Map;
 
 @RequiredArgsConstructor
 @Controller
@@ -31,12 +34,14 @@ public class CartController {
     // 아이템 추가
     @PostMapping("/cart/items")
     @ResponseBody
-    public ResponseEntity<Void> addProc(@RequestBody CartRequest.AddDTO addDTO, HttpSession session) {
+    public ResponseEntity<Map<String, String>> addProc(@RequestBody CartRequest.AddDTO addDTO, HttpSession session) {
         User sessionUser = (User) session.getAttribute("sessionUser");
 
         cartService.addCartItem(sessionUser.getId(), addDTO);
 
-        return ResponseEntity.ok().build();
+        // 헤더 배지를 새로고침 없이 바꾸도록 담은 뒤의 개수를 돌려준다
+        long count = cartService.countItems(sessionUser.getId());
+        return ResponseEntity.ok(Map.of("cartCountLabel", SessionInterceptor.cartCountLabel(count)));
     }
 
     // 선택된 아이템 제거

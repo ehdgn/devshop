@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import org.example.shopping._core.errors.exception.Exception400;
 import org.example.shopping._core.errors.exception.Exception404;
 import org.example.shopping.cartItem.CartItem;
+import org.example.shopping.cartItem.CartItemRepository;
 import org.example.shopping.product.Product;
 import org.example.shopping.product.ProductRepository;
 import org.example.shopping.product.productEnum.ProductStatus;
@@ -19,6 +20,12 @@ import java.util.Optional;
 public class CartService {
     private final CartRepository cartRepository;
     private final ProductRepository productRepository;
+    private final CartItemRepository cartItemRepository;
+
+    // 헤더 배지에 보일 장바구니 상품 줄 수
+    public long countItems(Long userId) {
+        return cartItemRepository.countByCart_User_Id(userId);
+    }
 
     // 장바구니 생성
     @Transactional
