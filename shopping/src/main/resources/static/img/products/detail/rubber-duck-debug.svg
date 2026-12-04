@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c1d21"/><stop offset="1" stop-color="#26272c"/></linearGradient>
+  <radialGradient id="glow" cx="0.82" cy="0.1" r="0.8"><stop offset="0" stop-color="#f3b660" stop-opacity="0.18"/><stop offset="1" stop-color="#f3b660" stop-opacity="0"/></radialGradient>
+  <filter id="blur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="14"/></filter>
+  <linearGradient id="alu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9cdd3"/><stop offset="1" stop-color="#8f959d"/></linearGradient>
+  <linearGradient id="char" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a4d55"/><stop offset="1" stop-color="#26282d"/></linearGradient>
+  <linearGradient id="wood" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c08a5a"/><stop offset="1" stop-color="#86593a"/></linearGradient>
+  <linearGradient id="cone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8c67f" stop-opacity="0.5"/><stop offset="1" stop-color="#f8c67f" stop-opacity="0"/></linearGradient>
+  <marker id="arr" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#f3b660"/></marker>
+</defs>
+<rect width="1200" height="675" fill="url(#bg)"/>
+<rect width="1200" height="675" fill="url(#glow)"/>
+<text x="80" y="90" text-anchor="start" font-family="'Pretendard Variable', Pretendard, 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif" font-size="34" font-weight="800" fill="#ecebe7">막히면 오리에게 한 줄씩 설명하기</text>
+<rect x="560" y="140" width="520" height="320" rx="16" fill="#16171a" stroke="#2c2e34" stroke-width="6"/>
+<text x="600" y="220" text-anchor="start" font-family="Consolas, 'Courier New', monospace" font-size="26" font-weight="700" fill="#a0a2a9">const user = findUser(id);</text><text x="600" y="276" text-anchor="start" font-family="Consolas, 'Courier New', monospace" font-size="26" font-weight="700" fill="#f3b660">return user.name;</text><text x="600" y="332" text-anchor="start" font-family="Consolas, 'Courier New', monospace" font-size="26" font-weight="700" fill="#6f8f6f">// user 가 null 이면?</text>
+<rect x="590" y="262" width="470" height="44" rx="6" fill="#f3b660" opacity="0.12"/>
+<rect x="360" y="190" width="170" height="90" rx="18" fill="#ecebe7"/><path d="M420 280 L 400 320 L 450 280 Z" fill="#ecebe7"/>
+<text x="445" y="245" text-anchor="middle" font-family="'Pretendard Variable', Pretendard, 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif" font-size="24" font-weight="800" fill="#26282d">그러니까...</text>
+<ellipse cx="300" cy="590" rx="160" ry="22" fill="#000" opacity="0.45" filter="url(#blur)"/>
+<ellipse cx="300" cy="510" rx="140" ry="80" fill="#f2c23a"/>
+<circle cx="350" cy="400" r="74" fill="#f2c23a"/><circle cx="350" cy="392" r="74" fill="#f7d35c" opacity="0.55"/>
+<path d="M415 400 C 475 392 490 414 475 428 C 452 444 422 431 409 422 Z" fill="#ef8a2e"/>
+<circle cx="372" cy="380" r="10" fill="#1d1d1f"/><circle cx="376" cy="376" r="3" fill="#fff"/>
+</svg>

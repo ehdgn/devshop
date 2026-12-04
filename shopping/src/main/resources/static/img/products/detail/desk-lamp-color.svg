@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c1d21"/><stop offset="1" stop-color="#26272c"/></linearGradient>
+  <radialGradient id="glow" cx="0.82" cy="0.1" r="0.8"><stop offset="0" stop-color="#f3b660" stop-opacity="0.18"/><stop offset="1" stop-color="#f3b660" stop-opacity="0"/></radialGradient>
+  <filter id="blur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="14"/></filter>
+  <linearGradient id="alu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9cdd3"/><stop offset="1" stop-color="#8f959d"/></linearGradient>
+  <linearGradient id="char" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a4d55"/><stop offset="1" stop-color="#26282d"/></linearGradient>
+  <linearGradient id="wood" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c08a5a"/><stop offset="1" stop-color="#86593a"/></linearGradient>
+  <linearGradient id="cone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8c67f" stop-opacity="0.5"/><stop offset="1" stop-color="#f8c67f" stop-opacity="0"/></linearGradient>
+  <marker id="arr" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#f3b660"/></marker>
+</defs>
+<rect width="1200" height="675" fill="url(#bg)"/>
+<rect width="1200" height="675" fill="url(#glow)"/>
+<text x="80" y="90" text-anchor="start" font-family="'Pretendard Variable', Pretendard, 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif" font-size="34" font-weight="800" fill="#ecebe7">색온도와 밝기를 고르는 스탠드</text>
+<ellipse cx="300" cy="570" rx="130" ry="22" fill="#000" opacity="0.45" filter="url(#blur)"/>
+<rect x="210" y="550" width="180" height="26" rx="13" fill="url(#char)"/>
+<rect x="290" y="330" width="22" height="230" rx="11" fill="url(#alu)" transform="rotate(10 300 560)"/>
+<rect x="300" y="230" width="22" height="190" rx="11" fill="url(#alu)" transform="rotate(62 312 340)"/>
+<circle cx="340" cy="335" r="16" fill="#8f959d"/>
+<path d="M440 210 L 560 250 L 610 310 L 470 310 Z" fill="url(#char)"/><ellipse cx="540" cy="310" rx="70" ry="10" fill="#f8c67f"/>
+<circle cx="720" cy="330" r="34" fill="#f5b061"/><text x="720" y="405" text-anchor="middle" font-family="Consolas, 'Courier New', monospace" font-size="20" font-weight="600" fill="#a0a2a9">2700K</text><circle cx="810" cy="330" r="34" fill="#f8c98c"/><text x="810" y="405" text-anchor="middle" font-family="Consolas, 'Courier New', monospace" font-size="20" font-weight="600" fill="#a0a2a9">3500K</text><circle cx="900" cy="330" r="34" fill="#fbe1bd"/><text x="900" y="405" text-anchor="middle" font-family="Consolas, 'Courier New', monospace" font-size="20" font-weight="600" fill="#a0a2a9">4500K</text><circle cx="990" cy="330" r="34" fill="#f2f0ea"/><text x="990" y="405" text-anchor="middle" font-family="Consolas, 'Courier New', monospace" font-size="20" font-weight="600" fill="#a0a2a9">5500K</text><circle cx="1080" cy="330" r="34" fill="#dfe9f5"/><text x="1080" y="405" text-anchor="middle" font-family="Consolas, 'Courier New', monospace" font-size="20" font-weight="600" fill="#a0a2a9">6500K</text>
+<text x="900" y="250" text-anchor="middle" font-family="'Pretendard Variable', Pretendard, 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif" font-size="26" font-weight="700" fill="#ecebe7">따뜻한 빛 ↔ 하얀 빛</text>
+<text x="900" y="480" text-anchor="middle" font-family="'Pretendard Variable', Pretendard, 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif" font-size="22" font-weight="600" fill="#a0a2a9">밝기 5단계 · 관절마다 각도 조절</text>
+</svg>
