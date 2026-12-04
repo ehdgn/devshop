@@ -126,14 +126,8 @@
                 })
             });
             if (response.ok) {
-                // 헤더 장바구니 배지를 새 개수로
-                const data = await response.json().catch(() => null);
-                const badge = document.getElementById('cartBadge');
-                if (data && badge) {
-                    badge.textContent = data.cartCountLabel;
-                    badge.setAttribute('aria-label', `담긴 상품 ${data.cartCountLabel}개`);
-                    badge.hidden = false;
-                }
+                // 헤더 장바구니 배지를 새 개수로 (updateCartBadge 는 푸터 공통 스크립트)
+                updateCartBadge(await response.json().catch(() => null));
                 return true;
             }
             const errorData = await response.json().catch(() => ({}));
