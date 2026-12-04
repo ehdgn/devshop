@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c1d21"/><stop offset="1" stop-color="#26272c"/></linearGradient>
+  <radialGradient id="glow" cx="0.78" cy="0.12" r="0.75"><stop offset="0" stop-color="#f3b660" stop-opacity="0.22"/><stop offset="1" stop-color="#f3b660" stop-opacity="0"/></radialGradient>
+  <filter id="blur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="16"/></filter>
+  <linearGradient id="alu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9cdd3"/><stop offset="1" stop-color="#8f959d"/></linearGradient>
+  <linearGradient id="char" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a4d55"/><stop offset="1" stop-color="#26282d"/></linearGradient>
+  <linearGradient id="wood" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c08a5a"/><stop offset="1" stop-color="#86593a"/></linearGradient>
+  <linearGradient id="cone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8c67f" stop-opacity="0.55"/><stop offset="1" stop-color="#f8c67f" stop-opacity="0"/></linearGradient>
+</defs>
+<rect width="800" height="800" fill="url(#bg)"/>
+<rect width="800" height="800" fill="url(#glow)"/>
+<ellipse cx="400" cy="590" rx="200" ry="26" fill="#000" opacity="0.45" filter="url(#blur)"/>
+
+<ellipse cx="400" cy="480" rx="190" ry="110" fill="#f2c23a"/>
+<path d="M230 470 C 250 400 330 390 360 420" fill="#f7d35c"/>
+<circle cx="470" cy="330" r="100" fill="#f2c23a"/>
+<circle cx="470" cy="320" r="100" fill="#f7d35c" opacity="0.55"/>
+<path d="M560 330 C 640 320 660 350 640 368 C 610 390 570 372 552 360 Z" fill="#ef8a2e"/>
+<circle cx="500" cy="300" r="14" fill="#1d1d1f"/><circle cx="505" cy="295" r="4" fill="#fff"/>
+<path d="M300 470 C 340 520 420 530 470 500" fill="none" stroke="#e0ab23" stroke-width="10" stroke-linecap="round"/>
+</svg>

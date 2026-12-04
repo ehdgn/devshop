@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c1d21"/><stop offset="1" stop-color="#26272c"/></linearGradient>
+  <radialGradient id="glow" cx="0.78" cy="0.12" r="0.75"><stop offset="0" stop-color="#f3b660" stop-opacity="0.22"/><stop offset="1" stop-color="#f3b660" stop-opacity="0"/></radialGradient>
+  <filter id="blur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="16"/></filter>
+  <linearGradient id="alu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9cdd3"/><stop offset="1" stop-color="#8f959d"/></linearGradient>
+  <linearGradient id="char" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a4d55"/><stop offset="1" stop-color="#26282d"/></linearGradient>
+  <linearGradient id="wood" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c08a5a"/><stop offset="1" stop-color="#86593a"/></linearGradient>
+  <linearGradient id="cone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8c67f" stop-opacity="0.55"/><stop offset="1" stop-color="#f8c67f" stop-opacity="0"/></linearGradient>
+</defs>
+<rect width="800" height="800" fill="url(#bg)"/>
+<rect width="800" height="800" fill="url(#glow)"/>
+<ellipse cx="400" cy="600" rx="170" ry="22" fill="#000" opacity="0.45" filter="url(#blur)"/>
+
+<ellipse cx="400" cy="585" rx="110" ry="22" fill="#5f646c"/>
+<rect x="300" y="565" width="200" height="22" rx="11" fill="url(#alu)"/>
+<rect x="388" y="250" width="24" height="320" rx="12" fill="url(#alu)"/>
+<rect x="330" y="236" width="140" height="26" rx="13" fill="url(#alu)"/>
+<path d="M290 360 C 290 220 510 220 510 360" fill="none" stroke="#34363c" stroke-width="22" stroke-linecap="round"/>
+<path d="M300 320 C 310 250 490 250 500 320" fill="none" stroke="#f3b660" stroke-width="6" stroke-linecap="round" opacity="0.8"/>
+<rect x="262" y="350" width="62" height="110" rx="26" fill="url(#char)"/>
+<rect x="476" y="350" width="62" height="110" rx="26" fill="url(#char)"/>
+</svg>
