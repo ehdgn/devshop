@@ -17,6 +17,9 @@ import org.example.shopping.users.user.UserRepository;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.util.HtmlUtils;
 
 import java.util.List;
 
@@ -50,6 +53,7 @@ public class MailService {
             javaMailSender.send(message);
 
             session.setAttribute("code_" + email, code);
+            session.removeAttribute("tries_" + email);
 
         } catch (Exception e) {
             log.error("메일 발생 오류: {}", e.getMessage());
@@ -57,16 +61,42 @@ public class MailService {
         }
     }
 
+    // 6자리 번호는 계속 넣어 보면 맞힐 수 있어서, 몇 번 틀리면 번호를 버리고 새로 받게 한다
+    private static final int MAX_TRIES = 5;
+
     public boolean verifyAuthCode(String email, String code) {
         String savedCode = (String) session.getAttribute("code_" + email);
+        if (savedCode == null) {
+            return false;
+        }
 
-        if (savedCode != null && savedCode.equals(code)) {
+        if (savedCode.equals(code)) {
             session.removeAttribute("code_" + email);
+            session.removeAttribute("tries_" + email);
+            session.setAttribute("verified_" + email, true);
             return true;
         }
+
+        Integer tries = (Integer) session.getAttribute("tries_" + email);
+        tries = tries == null ? 1 : tries + 1;
+        if (tries >= MAX_TRIES) {
+            session.removeAttribute("code_" + email);
+            session.removeAttribute("tries_" + email);
+            throw new Exception400("인증번호를 " + MAX_TRIES + "번 틀렸어요. 인증번호를 다시 받아 주세요.");
+        }
+        session.setAttribute("tries_" + email, tries);
         return false;
     }
 
+    // 회원가입 직전에 부른다: 화면의 '인증 완료' 표시는 브라우저가 바꿀 수 있어서 서버에 남긴 기록으로 확인한다
+    public void requireVerified(String email) {
+        if (email == null || session.getAttribute("verified_" + email) == null) {
+            throw new Exception400("이메일 인증을 먼저 완료해 주세요.");
+        }
+    }
+
+    // 결제 트랜잭션이 끝난 뒤(afterCommit) 불리므로 주문을 읽을 새 트랜잭션을 따로 연다
+    @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = true)
     public void sendPayInfo(User user,Long orderId) {
         Order order = orderRepository.findById(orderId).orElseThrow(() -> new Exception404("없음"));
         List<OrderItem> items = order.getOrderItems();
@@ -85,7 +115,8 @@ public class MailService {
 
             for (OrderItem item : items) {
                 emailBody.append("<tr>");
-                emailBody.append("<td>").append(item.getProductName()).append("</td>");
+                // 상품명은 판매자가 입력한 값이라 HTML 메일에 그대로 넣으면 태그가 끼어들 수 있다
+                emailBody.append("<td>").append(HtmlUtils.htmlEscape(item.getProductName())).append("</td>");
                 emailBody.append("<td>").append(item.getQuantity()).append("</td>");
                 emailBody.append("<td>").append(item.getAmount()).append("원</td>");
                 emailBody.append("<td>").append(order.getOrderNumber()).append("</td>");

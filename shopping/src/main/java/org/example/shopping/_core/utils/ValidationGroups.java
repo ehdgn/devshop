@@ -1,7 +1,6 @@
 package org.example.shopping._core.utils;
 
 import jakarta.validation.GroupSequence;
-import org.example.shopping.review.ReviewRequest;
 import org.example.shopping.users.dto.UserRequest;
 import org.example.shopping.users.owner.dto.OwnerRequest;
 
@@ -15,6 +14,7 @@ public interface ValidationGroups {
     @GroupSequence({
             NotEmptyGroup.class,
             PatternCheckGroup.class,
+            EmailCheckGroup.class,
             UserRequest.SignUpDTO.class
     })
      interface SignUpOrderGroup {}
@@ -22,6 +22,7 @@ public interface ValidationGroups {
     @GroupSequence({
             NotEmptyGroup.class,
             PatternCheckGroup.class,
+            EmailCheckGroup.class,
             OwnerRequest.OwnerSignUpDTO.class
     })
      interface OwnerSignUpOrderGroup {}
@@ -41,12 +42,5 @@ public interface ValidationGroups {
             UserRequest.UpdateDTO.class
     })
      interface UpdateOrderGroup {}
-
-    @GroupSequence({
-            PatternCheckGroup.class,
-            NotEmptyGroup.class,
-            ReviewRequest.SaveDTO.class
-    })
-     interface ReviewOrderGroup {}
 }
 

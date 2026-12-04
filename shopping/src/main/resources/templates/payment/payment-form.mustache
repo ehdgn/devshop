@@ -35,7 +35,7 @@
 
             <form action="/payment/cart/{{cartId}}" method="post" class="pay-buttons">
                 <button type="button" id="tossPayButton" class="btn-buy ct-order">토스페이로 결제</button>
-                <button type="submit" name="method" value="MOCK" class="btn-line ct-order-sub">모의 결제 (테스트용)</button>
+                {{#mockEnabled}}<button type="submit" name="method" value="MOCK" class="btn-line ct-order-sub">모의 결제 (테스트용)</button>{{/mockEnabled}}
             </form>
             <a href="/cart/list" class="ct-back"><i class="bi bi-arrow-left" aria-hidden="true"></i> 장바구니로 돌아가기</a>
         </aside>

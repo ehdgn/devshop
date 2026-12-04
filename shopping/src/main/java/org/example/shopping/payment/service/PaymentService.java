@@ -32,8 +32,11 @@ import org.example.shopping.product.Product;
 import org.example.shopping.product.ProductRepository;
 import org.example.shopping.users.MailService;
 import org.example.shopping.users.User;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -54,6 +57,13 @@ public class PaymentService {
     private final ProductRepository productRepository;
     private final MailService mailService;
 
+    // 모의 결제는 돈 없이 주문이 완료되므로 설정으로 켠 환경(local, dev)에서만 받는다
+    @Value("${payment.mock-enabled:false}")
+    private boolean mockEnabled;
+
+    public boolean isMockEnabled() {
+        return mockEnabled;
+    }
 
     // ================== 카트 정보 가져오기 ================
 
@@ -88,6 +98,12 @@ public class PaymentService {
         if (checkItem.isEmpty()) {
             throw new Exception400("결제할 상품을 선택해 주세요");
         }
+        // 담아 둔 뒤에 판매중지·입점사 정지가 됐을 수 있어 결제 직전에 다시 확인한다
+        for (CartItem item : checkItem) {
+            if (!item.getProduct().isPurchasable()) {
+                throw new Exception400("지금은 살 수 없는 상품이 있어요: " + item.getProduct().getProductName());
+            }
+        }
         return checkItem;
     }
 
@@ -120,6 +136,9 @@ public class PaymentService {
     public void createPayment(PaymentRequest.CreateDTO createDTO, User user, Long cartId) {
         if (createDTO.getMethod() != PaymentMethod.MOCK) {
             throw new BusinessException(ErrorCode.INVALID_INPUT, "TossPay는 approvePayment 메서드를 사용하세요");
+        }
+        if (!mockEnabled) {
+            throw new Exception403("모의 결제를 사용할 수 없습니다.");
         }
         List<CartItem> checkItem = getChecked(cartId, user.getId());
         reserveStock(checkItem);
@@ -186,7 +205,15 @@ public class PaymentService {
         cart.removeCheckedItem();
         cart.updateAmount();
 
-        mailService.sendPayInfo(order.getUser(), order.getId());
+        // 메일은 주문이 저장된 뒤에 보낸다: 트랜잭션 안에서 보내면 메일 서버가 느린 동안 재고 행 잠금이 풀리지 않는다
+        User buyer = order.getUser();
+        Long orderId = order.getId();
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCommit() {
+                mailService.sendPayInfo(buyer, orderId);
+            }
+        });
         return order;
     }
 

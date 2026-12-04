@@ -6,6 +6,8 @@ import org.example.shopping._core.errors.exception.Exception400;
 import org.example.shopping._core.errors.exception.Exception404;
 import org.example.shopping._core.errors.exception.Exception500;
 import org.example.shopping._core.utils.FileUtil;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -73,6 +75,7 @@ public class CategoryService {
      * 카테고리 등록
      */
     @Transactional
+    @CacheEvict(value = "categoryTree", allEntries = true)
     public void parentSave(CategoryRequest.SaveParentDTO parentDTO, MultipartFile imageUrl) {
 
         String savedFileName = null;
@@ -98,6 +101,7 @@ public class CategoryService {
     }
 
     @Transactional
+    @CacheEvict(value = "categoryTree", allEntries = true)
     public void childSave(CategoryRequest.SaveChildDTO childDTO, MultipartFile imageUrl) {
         Category parents = categoryRepository.findById(childDTO.getParentId())
                 .orElseThrow(() -> new Exception404("부모 카테고리를 찾을 수 없어요"));
@@ -133,6 +137,7 @@ public class CategoryService {
      * 카테고리 수정
      */
     @Transactional
+    @CacheEvict(value = "categoryTree", allEntries = true)
     public void updateById(Long id, CategoryRequest.UpdateDTO dto) {
         Category category = categoryRepository.findById(id)
                 .orElseThrow(() -> new Exception404("카테고리를 찾을 수 없습니다"));
@@ -147,6 +152,7 @@ public class CategoryService {
      * 카테고리 삭제
      */
     @Transactional
+    @CacheEvict(value = "categoryTree", allEntries = true)
     public void deleteById(Long id) {
         Category category = categoryRepository.findById(id)
                 .orElseThrow(() -> new Exception404("카테고리를 찾을 수 없습니다"));
@@ -155,6 +161,8 @@ public class CategoryService {
     }
 
 
+    // 헤더 메뉴용이라 모든 화면에서 불린다: 카테고리가 바뀔 때만 다시 읽도록 캐시한다
+    @Cacheable("categoryTree")
     public List<CategoryResponse.NavbarDTO> getCategoryTree() {
         List<Category> allCategories = categoryRepository.findAllWithParent();
         return allCategories.stream()

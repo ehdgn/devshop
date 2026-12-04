@@ -1,6 +1,7 @@
 package org.example.shopping.product;
 
 import org.example.shopping.product.productEnum.ProductStatus;
+import org.example.shopping.users.enums.OwnerStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -50,9 +51,18 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
                                                          @Param("keyword") String keyword,
                                                          @Param("categoryId") Long categoryId);
 
-    List<Product> findByStatusAndCategoryIdOrderByCreatedAtDesc(ProductStatus status, Long categoryId);
+    // 손님에게 보이는 카테고리 상품: 승인된 입점사의 판매중 상품만, 카드에 쓰는 카테고리·입점사를 한 번에 가져온다
+    @Query("SELECT p FROM Product p JOIN FETCH p.category c JOIN FETCH p.owner o " +
+            "WHERE p.status = :status AND c.id = :categoryId AND o.status = :ownerStatus ORDER BY p.createdAt DESC")
+    List<Product> findOnSaleByCategory(@Param("status") ProductStatus status,
+                                       @Param("categoryId") Long categoryId,
+                                       @Param("ownerStatus") OwnerStatus ownerStatus);
 
     long countByOwnerId(Long ownerId);
+
+    // 입점사별 상품 수를 한 번에 센다 (입점사마다 count 쿼리를 따로 날리지 않게)
+    @Query("SELECT p.owner.id, COUNT(p) FROM Product p GROUP BY p.owner.id")
+    List<Object[]> countGroupByOwner();
 
     Optional<Product> findByOwnerId(Long ownerId);
 
@@ -60,8 +70,10 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     List<Product> findByStatusWithUser(@Param("status") ProductStatus status, @Param("id") Long ownerId);
 
 
-    @Query("SELECT p FROM Product p JOIN FETCH p.category JOIN FETCH p.owner WHERE p.status = :status ORDER BY p.createdAt DESC")
-    List<Product> findByStatusWithCategoryOrderByCreatedAtDesc(@Param("status") ProductStatus status);
+    // 손님에게 보이는 전체 상품: 승인된 입점사의 판매중 상품만 (정지·승인 대기 입점사 상품은 숨긴다)
+    @Query("SELECT p FROM Product p JOIN FETCH p.category JOIN FETCH p.owner o " +
+            "WHERE p.status = :status AND o.status = :ownerStatus ORDER BY p.createdAt DESC")
+    List<Product> findOnSale(@Param("status") ProductStatus status, @Param("ownerStatus") OwnerStatus ownerStatus);
 
 
 

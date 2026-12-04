@@ -7,6 +7,8 @@ import org.example.shopping._core.errors.exception.Exception403;
 import org.example.shopping._core.errors.exception.Exception404;
 import org.example.shopping._core.errors.exception.Exception500;
 import org.example.shopping._core.utils.FileUtil;
+import org.example.shopping.orderItem.OrderItemRepository;
+import org.example.shopping.orderItem.OrderItemStatus;
 import org.example.shopping.product.Product;
 import org.example.shopping.product.ProductRepository;
 import org.example.shopping.users.User;
@@ -26,6 +28,7 @@ public class ReviewService {
 
     private final ReviewRepository reviewRepository;
     private final ProductRepository productRepository;
+    private final OrderItemRepository orderItemRepository;
 
 
     @Transactional
@@ -33,17 +36,26 @@ public class ReviewService {
         Product product = productRepository.findById(productId)
                 .orElseThrow(() -> new Exception404("상품이 없습니다"));
 
+        // 산 사람만, 상품마다 한 번만 쓸 수 있다 (안 그러면 아무나 별점을 몇 번이고 남길 수 있었다)
+        if (!orderItemRepository.existsByOrder_User_IdAndProduct_IdAndStatusIn(
+                sessionUser.getId(), productId, List.of(OrderItemStatus.PAID, OrderItemStatus.CONFIRMED))) {
+            throw new Exception403("구매한 상품에만 리뷰를 쓸 수 있습니다.");
+        }
+        if (reviewRepository.existsByUser_IdAndProduct_Id(sessionUser.getId(), productId)) {
+            throw new Exception400("이미 리뷰를 쓴 상품입니다. 내 리뷰에서 수정해 주세요.");
+        }
 
         String reviewImageFileName = null;
 
         if (saveDTO.getReviewImage() != null && !saveDTO.getReviewImage().isEmpty()) {
+            // 이미지가 아니면 400 으로 알려야 해서 검사는 아래 try 밖에서 한다 (try 안에서는 500 으로 바뀌었다)
+            if (!FileUtil.isImageFile(saveDTO.getReviewImage())) {
+                throw new Exception400("이미지 파일만 업로드 가능합니다.");
+            }
             try {
-                if (!FileUtil.isImageFile(saveDTO.getReviewImage())) {
-                    throw new Exception400("이미지 파일만 업로드 가능합니다.");
-                }
                 reviewImageFileName = FileUtil.saveFile(saveDTO.getReviewImage());
-            } catch (Exception e) {
-                throw new Exception500("서버 오류입니다");
+            } catch (java.io.IOException e) {
+                throw new Exception500("이미지 저장에 실패했습니다.");
             }
         }
 
@@ -97,6 +109,7 @@ public class ReviewService {
             throw new Exception403("본인이 작성한 리뷰만 수정할 수 있습니다.");
         }
 
+        String oldImage = reviewEntity.getReviewImage();
         MultipartFile image = updateDTO.getReviewImage();
         if (image != null && !image.isEmpty()) {
             String savedFileName = null;
@@ -109,6 +122,10 @@ public class ReviewService {
         }
 
         reviewEntity.update(updateDTO);
+        // 사진을 바꿨으면 예전 파일은 지운다 (안 지우면 업로드 폴더에 계속 쌓인다)
+        if (oldImage != null && !oldImage.equals(reviewEntity.getReviewImage())) {
+            deleteImageQuietly(oldImage);
+        }
         return reviewEntity;
     }
 
@@ -125,6 +142,19 @@ public class ReviewService {
         }
 
         reviewRepository.deleteById(reviewId);
+        deleteImageQuietly(reviewEntity.getReviewImage());
+    }
+
+    // 파일 정리는 실패해도 리뷰 처리 자체를 막지 않는다
+    private void deleteImageQuietly(String filename) {
+        if (filename == null || filename.isEmpty()) {
+            return;
+        }
+        try {
+            FileUtil.deleteFile(filename);
+        } catch (Exception e) {
+            log.warn("리뷰 이미지 파일 삭제 실패: {}", filename, e);
+        }
     }
 
     @Transactional
@@ -157,18 +187,25 @@ public class ReviewService {
         productRepository.findById(productId)
                 .orElseThrow(() -> new Exception404("상품을 찾을 수 없어요"));
 
-        long totalReviews = reviewRepository.countReviewByProductId(productId);
+        // 별점별 개수를 한 번의 쿼리로 센다 (전에는 전체 1번 + 별점마다 1번씩 6번)
+        long[] counts = new long[6];
+        for (Object[] row : reviewRepository.countGroupByRating(productId)) {
+            int rating = ((Number) row[0]).intValue();
+            if (rating >= 1 && rating <= 5) {
+                counts[rating] = ((Number) row[1]).longValue();
+            }
+        }
+        long totalReviews = counts[1] + counts[2] + counts[3] + counts[4] + counts[5];
 
         if (totalReviews == 0) {
             return new ReviewResponse.RatingStatisticsDTO(0L, 0L, 0L, 0L, 0L);
         }
 
-        long p1 = Math.round((double) reviewRepository.countReviewByProductIdWithRating(productId, 1) / totalReviews * 100);
-        long p2 = Math.round((double) reviewRepository.countReviewByProductIdWithRating(productId, 2) / totalReviews * 100);
-        long p3 = Math.round((double) reviewRepository.countReviewByProductIdWithRating(productId, 3) / totalReviews * 100);
-        long p4 = Math.round((double) reviewRepository.countReviewByProductIdWithRating(productId, 4) / totalReviews * 100);
-        long p5 = Math.round((double) reviewRepository.countReviewByProductIdWithRating(productId, 5) / totalReviews * 100);
+        long[] p = new long[6];
+        for (int i = 1; i <= 5; i++) {
+            p[i] = Math.round((double) counts[i] / totalReviews * 100);
+        }
 
-        return new ReviewResponse.RatingStatisticsDTO(p1, p2, p3, p4, p5);
+        return new ReviewResponse.RatingStatisticsDTO(p[1], p[2], p[3], p[4], p[5]);
     }
 }

@@ -13,6 +13,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 @RequiredArgsConstructor
 @Controller
@@ -38,9 +39,11 @@ public class PaymentController {
         model.addAttribute("cartPayment", cartPayment);
         model.addAttribute("cartId", cartId);
         String clientKey = env.getProperty("payment.toss.client-key");
-        String baseUrl = "http://localhost:8080";
+        // 토스가 결제 후 돌아올 주소: 지금 요청이 들어온 주소 기준 (localhost:8080 으로 고정하면 다른 포트·서버에서 깨진다)
+        String baseUrl = ServletUriComponentsBuilder.fromCurrentContextPath().toUriString();
         model.addAttribute("tossClientKey", clientKey);
         model.addAttribute("baseUrl", baseUrl);
+        model.addAttribute("mockEnabled", paymentService.isMockEnabled());
         return "payment/payment-form";
     }
     // ============================================================================================================

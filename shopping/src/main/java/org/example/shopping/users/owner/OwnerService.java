@@ -53,7 +53,10 @@ public class OwnerService {
     @Transactional
     public User ownerSignUp(@Valid OwnerRequest.OwnerSignUpDTO ownerSignUpDTO) {
         if (userRepository.findByUsername(ownerSignUpDTO.getUsername()).isPresent()) {
-            throw new Exception400("이미 있는 이름입니다.");
+            throw new Exception400("이미 사용 중인 아이디입니다.");
+        }
+        if (userRepository.findByEmail(ownerSignUpDTO.getEmail()).isPresent()) {
+            throw new Exception400("이미 가입된 이메일입니다.");
         }
         User user = ownerSignUpDTO.toEntity();
         user.setPassword(passwordEncoder.encode(ownerSignUpDTO.getPassword()));
@@ -76,10 +79,14 @@ public class OwnerService {
     public List<OwnerResponse.OwnerList> ownerList() {
         List<Owner> owners = ownerRepository.findAll();
 
+        // 상품 수는 한 번의 쿼리로 세어 두고 꺼내 쓴다 (입점사마다 count 쿼리를 날리지 않게)
+        java.util.Map<Long, Long> productCounts = new java.util.HashMap<>();
+        for (Object[] row : productRepository.countGroupByOwner()) {
+            productCounts.put((Long) row[0], (Long) row[1]);
+        }
+
         return owners.stream()
-                .map(owner -> {
-                    long count = productRepository.countByOwnerId(owner.getId());
-                    return new OwnerResponse.OwnerList(owner, count);})
+                .map(owner -> new OwnerResponse.OwnerList(owner, productCounts.getOrDefault(owner.getId(), 0L)))
                 .toList();
     }
 

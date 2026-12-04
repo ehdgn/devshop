@@ -6,6 +6,7 @@ import org.example.shopping._core.errors.exception.Exception400;
 import org.example.shopping._core.errors.exception.Exception401;
 import org.example.shopping._core.errors.exception.Exception403;
 import org.example.shopping._core.errors.exception.Exception404;
+import org.example.shopping._core.errors.exception.Exception500;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -55,10 +56,18 @@ public class MyExceptionHandler {
         return respond(request, HttpStatus.CONFLICT, displayMsg, null);
     }
 
+    // Exception500 은 우리가 고른 문구라 그대로 보여 준다
+    @ExceptionHandler(Exception500.class)
+    public Object ex500(Exception500 e, HttpServletRequest request) {
+        log.error("서버 오류: {}", e.getMessage(), e);
+        return respond(request, HttpStatus.INTERNAL_SERVER_ERROR, e.getMessage(), null);
+    }
+
     @ExceptionHandler(RuntimeException.class)
     public Object handleRuntimeException(RuntimeException e, HttpServletRequest request) {
         log.error("예상치 못한 에러: {}", e.getMessage(), e);
-        return respond(request, HttpStatus.INTERNAL_SERVER_ERROR, "서버 내부 오류가 발생했습니다: " + e.getMessage(), null);
+        // 예외 메시지에는 SQL·클래스 이름 같은 내부 정보가 들어 있어 화면에는 내보내지 않는다 (로그에만 남김)
+        return respond(request, HttpStatus.INTERNAL_SERVER_ERROR, "서버 내부 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.", null);
     }
 
     private Object respond(HttpServletRequest request, HttpStatus status, String message, String url) {

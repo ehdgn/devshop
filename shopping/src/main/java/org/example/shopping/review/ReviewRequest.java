@@ -3,6 +3,8 @@ package org.example.shopping.review;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+import org.example.shopping._core.errors.exception.Exception400;
 import lombok.Data;
 import org.example.shopping.product.Product;
 import org.example.shopping.users.User;
@@ -19,7 +21,7 @@ public class ReviewRequest {
         private int rating;
 
         @NotBlank(message = "내용이 비워질 수 없습니다.")
-        @Max(value = 150, message = "150자를 초과할 수 없습니다.")
+        @Size(max = 150, message = "150자를 초과할 수 없습니다.")
         private String content;
         private MultipartFile reviewImage;
 
@@ -45,18 +47,21 @@ public class ReviewRequest {
         // 검증 메서드
         public void validate() {
             if (rating < 1 || rating > 5) {
-                throw new IllegalArgumentException("평점은 1~5점만 가능합니다.");
+                throw new Exception400("평점은 1~5점만 가능합니다.");
             }
 
             if (content == null || content.trim().isEmpty()) {
-                throw new IllegalArgumentException("내용은 필수입니다.");
+                throw new Exception400("내용은 필수입니다.");
+            }
+            if (content.length() > 150) {
+                throw new Exception400("150자를 초과할 수 없습니다.");
             }
 
             // 파일 선택한 경우에만 검증
             if (reviewImage != null && !reviewImage.isEmpty()) {
                 if (reviewImage.getContentType() == null ||
                         !reviewImage.getContentType().startsWith("image/")) {
-                    throw new IllegalArgumentException("이미지 파일만 업로드 가능합니다.");
+                    throw new Exception400("이미지 파일만 업로드 가능합니다.");
                 }
             }
         }

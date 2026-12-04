@@ -2,12 +2,13 @@ package org.example.shopping.review;
 
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
-import org.example.shopping._core.utils.ValidationGroups;
+import jakarta.validation.Valid;
+import org.example.shopping._core.utils.ValidationUtils;
+import org.springframework.validation.BindingResult;
 import org.example.shopping.product.ProductService;
 import org.example.shopping.users.User;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -19,6 +20,7 @@ import java.util.List;
 public class ReviewController {
 
     private final ReviewService reviewService;
+    private final ValidationUtils validationUtils;
 
     // 리뷰 저장 화면 요청 (로그인 필요)
     @GetMapping("/review/{productId}/save")
@@ -34,7 +36,10 @@ public class ReviewController {
 
 
     @PostMapping("/review/{productId}/save")
-    public String saveReview(@PathVariable Long productId, @Validated(ValidationGroups.ReviewOrderGroup.class) ReviewRequest.SaveDTO saveDTO, HttpSession session) {
+    // 리뷰 DTO 의 검사(별점 1~5, 내용 150자)는 기본 그룹이라 @Valid 로 돌린다
+    // (전에는 ReviewOrderGroup 이 DTO 클래스만 가리켜 검사가 하나도 실행되지 않았다)
+    public String saveReview(@PathVariable Long productId, @Valid ReviewRequest.SaveDTO saveDTO, BindingResult bindingResult, HttpSession session) {
+        validationUtils.validationChecker(bindingResult);
         User sessionUser = (User) session.getAttribute("sessionUser");
 
         reviewService.createReview(productId, saveDTO, sessionUser);
@@ -133,12 +138,11 @@ public class ReviewController {
     @PostMapping("/review/{reviewId}/review-image/delete")
     public String deleteReviewImage(
             @PathVariable Long reviewId,
-            HttpSession session,
-            Model model
+            HttpSession session
     ) {
         User sessionUser = (User) session.getAttribute("sessionUser");
-        Review updateReview = reviewService.deleteReviewImage(reviewId, sessionUser.getId());
-        model.addAttribute("review", updateReview);
-        return "redirect:/review/{id}";
+        reviewService.deleteReviewImage(reviewId, sessionUser.getId());
+        // 사진 삭제 버튼은 리뷰 수정 화면에 있다 (전에는 없는 경로 변수 {id} 로 보내 오류가 났다)
+        return "redirect:/review/" + reviewId + "/update";
     }
 }

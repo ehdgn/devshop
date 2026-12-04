@@ -33,9 +33,8 @@ public interface ReviewRepository extends JpaRepository<Review, Long> {
     @Query("SELECT count(r) from Review r where  r.product.id = :productId")
     long countReviewByProductId(@Param("productId") Long productId);
 
-    @Query("select count (r) from Review r where  r.product.id = :productId AND r.rating = :i")
-    long countReviewByProductIdWithRating(@Param("productId")Long productId, @Param("i") int i);
-
     @Query("SELECT r.rating, COUNT(r) FROM Review r WHERE r.product.id = :productId GROUP BY r.rating")
     List<Object[]> countGroupByRating(@Param("productId") Long productId);
+
+    boolean existsByUser_IdAndProduct_Id(Long userId, Long productId);
 }

@@ -47,12 +47,12 @@ public class CartItem {
         this.isChecked = !this.isChecked;
     }
 
+    // 바꿀 값을 먼저 검사한다 (전에는 값을 넣은 뒤 그 값을 두 번 더해 검사했다)
     public void updateQuantity(Integer quantity) {
-        this.quantity = quantity;
-
-        if (this.quantity + quantity <= 0) {
-            throw new Exception400("상품은 0개 이하일 수 없습니다.");
+        if (quantity == null || quantity <= 0) {
+            throw new Exception400("상품은 1개 이상이어야 합니다.");
         }
+        this.quantity = quantity;
     }
 
     public void updateTotalPrice() {
