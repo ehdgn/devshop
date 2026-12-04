@@ -119,7 +119,7 @@ a:hover { color: inherit; }
     gap: 32px;
     height: 68px;
 }
-.brand-logo img { height: 24px; width: auto; display: block; }
+.brand-logo img { height: 28px; width: auto; display: block; }
 
 /* 카테고리: 알약 모양 탭 */
 .category-bar { flex: 1; min-width: 0; }
@@ -1038,7 +1038,6 @@ body > main { margin-bottom: 64px; }
 .mosaic-cell { background: var(--tile); }
 .btn-pill { background: var(--buy); color: var(--on-fill); }
 .btn-pill:hover { background: var(--buy-hover); color: var(--on-fill); }
-.site-footer .footer-brand img, .brand-logo img { filter: invert(1) hue-rotate(180deg); }
 
 /* ---------- 다크 보정: 기존 페이지 CSS 에 직접 박힌 어두운 글자색·흰 바탕 덮어쓰기 ---------- */
 /* (페이지별 글자·바탕 대비를 자동으로 검사해 3:1 미만이던 곳) */
@@ -1077,7 +1076,6 @@ input::placeholder, textarea::placeholder { color: var(--sub); opacity: 1; }
 select { background-color: var(--tile) !important; color: var(--ink) !important; }
 
 /* 로고: 흰 바탕 PNG 를 반전한 검은 바탕이 비치지 않도록 */
-.brand-logo img, .site-footer .footer-brand img { mix-blend-mode: screen; }
 @media (max-width: 600px) {
     .floating-banner { width: 48px; height: 48px; right: 16px; bottom: 16px; }
     .floating-banner .banner-icon { font-size: 19px; }
