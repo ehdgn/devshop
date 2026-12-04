@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c1d21"/><stop offset="1" stop-color="#26272c"/></linearGradient>
+  <radialGradient id="glow" cx="0.82" cy="0.1" r="0.8"><stop offset="0" stop-color="#f3b660" stop-opacity="0.18"/><stop offset="1" stop-color="#f3b660" stop-opacity="0"/></radialGradient>
+  <filter id="blur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="14"/></filter>
+  <linearGradient id="alu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9cdd3"/><stop offset="1" stop-color="#8f959d"/></linearGradient>
+  <linearGradient id="char" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a4d55"/><stop offset="1" stop-color="#26282d"/></linearGradient>
+  <linearGradient id="wood" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c08a5a"/><stop offset="1" stop-color="#86593a"/></linearGradient>
+  <linearGradient id="cone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8c67f" stop-opacity="0.5"/><stop offset="1" stop-color="#f8c67f" stop-opacity="0"/></linearGradient>
+  <marker id="arr" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#f3b660"/></marker>
+</defs>
+<rect width="1200" height="675" fill="url(#bg)"/>
+<rect width="1200" height="675" fill="url(#glow)"/>
+<text x="80" y="90" text-anchor="start" font-family="'Pretendard Variable', Pretendard, 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif" font-size="34" font-weight="800" fill="#ecebe7">높이·기울기·회전을 한 손으로</text>
+<rect x="760" y="560" width="70" height="40" rx="6" fill="#5f646c"/>
+<rect x="780" y="300" width="30" height="270" rx="12" fill="url(#alu)"/>
+<rect x="600" y="300" width="200" height="28" rx="14" fill="url(#alu)" transform="rotate(-14 795 314)"/>
+<circle cx="795" cy="314" r="20" fill="#8f959d"/><circle cx="795" cy="314" r="8" fill="#f3b660"/>
+<rect x="560" y="330" width="80" height="24" rx="12" fill="url(#alu)"/>
+<rect x="300" y="200" width="320" height="210" rx="14" fill="#16171a" stroke="#5f646c" stroke-width="6"/>
+<rect x="316" y="216" width="288" height="178" rx="6" fill="#20232a"/>
+<line x1="250" y1="230" x2="250" y2="400" stroke="#f3b660" stroke-width="4" marker-end="url(#arr)" marker-start="url(#arr)"/><text x="230" y="320" text-anchor="end" font-family="'Pretendard Variable', Pretendard, 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif" font-size="26" font-weight="700" fill="#ecebe7">높이</text>
+<path d="M330 450 Q 460 500 590 450" fill="none" stroke="#f3b660" stroke-width="4" marker-end="url(#arr)" marker-start="url(#arr)"/><text x="460" y="520" text-anchor="middle" font-family="'Pretendard Variable', Pretendard, 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif" font-size="26" font-weight="700" fill="#ecebe7">회전</text>
+<path d="M650 190 Q 690 240 650 300" fill="none" stroke="#f3b660" stroke-width="4" marker-end="url(#arr)" marker-start="url(#arr)"/><text x="690" y="170" text-anchor="start" font-family="'Pretendard Variable', Pretendard, 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif" font-size="26" font-weight="700" fill="#ecebe7">기울기</text>
+<text x="80" y="620" text-anchor="start" font-family="'Pretendard Variable', Pretendard, 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif" font-size="22" font-weight="600" fill="#a0a2a9">가스 스프링이 모니터 무게를 받쳐 원하는 자리에서 멈춰요</text>
+</svg>

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c1d21"/><stop offset="1" stop-color="#26272c"/></linearGradient>
+  <radialGradient id="glow" cx="0.82" cy="0.1" r="0.8"><stop offset="0" stop-color="#f3b660" stop-opacity="0.18"/><stop offset="1" stop-color="#f3b660" stop-opacity="0"/></radialGradient>
+  <filter id="blur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="14"/></filter>
+  <linearGradient id="alu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9cdd3"/><stop offset="1" stop-color="#8f959d"/></linearGradient>
+  <linearGradient id="char" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a4d55"/><stop offset="1" stop-color="#26282d"/></linearGradient>
+  <linearGradient id="wood" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c08a5a"/><stop offset="1" stop-color="#86593a"/></linearGradient>
+  <linearGradient id="cone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8c67f" stop-opacity="0.5"/><stop offset="1" stop-color="#f8c67f" stop-opacity="0"/></linearGradient>
+  <marker id="arr" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#f3b660"/></marker>
+</defs>
+<rect width="1200" height="675" fill="url(#bg)"/>
+<rect width="1200" height="675" fill="url(#glow)"/>
+<text x="80" y="90" text-anchor="start" font-family="'Pretendard Variable', Pretendard, 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif" font-size="34" font-weight="800" fill="#ecebe7">6단계로 높이 조절</text>
+<line x1="160" y1="560" x2="1040" y2="560" stroke="#4a4d55" stroke-width="4"/>
+<g opacity="0.25"><line x1="380" y1="560" x2="774.6709007300815" y2="416.3515398032191" stroke="url(#alu)" stroke-width="14" stroke-linecap="round"/><line x1="680" y1="560" x2="661.9077862357725" y2="457.3939570022994" stroke="#8f959d" stroke-width="10" stroke-linecap="round"/><line x1="417.5877048314363" y1="532.3191942669732" x2="774.6709007300815" y2="402.3515398032191" stroke="#34363c" stroke-width="10" stroke-linecap="round"/></g><g opacity="0.45"><line x1="380" y1="560" x2="736.180200385699" y2="337.43390902205397" stroke="url(#alu)" stroke-width="14" stroke-linecap="round"/><line x1="680" y1="560" x2="634.4144288469278" y2="401.02422073003856" stroke="#8f959d" stroke-width="10" stroke-linecap="round"/><line x1="413.921923846257" y1="524.8032294306718" x2="736.180200385699" y2="323.43390902205397" stroke="#34363c" stroke-width="10" stroke-linecap="round"/></g><g opacity="1"><line x1="380" y1="560" x2="682.1227161422335" y2="268.24348440722116" stroke="url(#alu)" stroke-width="14" stroke-linecap="round"/><line x1="680" y1="560" x2="595.8019401015954" y2="351.6024888623008" stroke="#8f959d" stroke-width="10" stroke-linecap="round"/><line x1="408.773592013546" y1="518.2136651816401" x2="682.1227161422335" y2="254.24348440722116" stroke="#34363c" stroke-width="10" stroke-linecap="round"/></g>
+<line x1="860" y1="520" x2="860" y2="280" stroke="#f3b660" stroke-width="4" marker-end="url(#arr)"/><text x="880" y="410" text-anchor="start" font-family="'Pretendard Variable', Pretendard, 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif" font-size="26" font-weight="700" fill="#ecebe7">눈높이에 맞춰</text>
+<text x="600" y="620" text-anchor="middle" font-family="'Pretendard Variable', Pretendard, 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif" font-size="22" font-weight="600" fill="#a0a2a9">접으면 손바닥만 해져 들고 다니기 좋아요</text>
+</svg>
