@@ -62,7 +62,7 @@ erDiagram
 | 기술 | Java 17, Spring Boot 3.5, Spring Data JPA, Mustache(서버 렌더링), WebSocket + STOMP(1:1 상담), MySQL / H2, Toast UI 편집기 |
 | 외부 연동 | 토스페이먼츠(결제·부분 취소), 카카오 로그인, 도로명 주소 API, Gmail SMTP(이메일 인증) |
 | 팀 단계 | 6명, 6주 |
-| 개선 단계 | 혼자, PR 26개 ([#1](https://github.com/ehdgn/devshop/pull/1) ~ [#28](https://github.com/ehdgn/devshop/pull/28), 디자인 시안 2개는 닫음) |
+| 개선 단계 | 혼자, PR 27개 ([#1](https://github.com/ehdgn/devshop/pull/1) ~ [#29](https://github.com/ehdgn/devshop/pull/29), 디자인 시안 2개는 닫음) |
 | 테스트·CI | 테스트 31개 (단위 테스트 30개 + 앱 기동 테스트 1개), PR·푸시마다 GitHub Actions로 자동 실행 |
 
 ## 내 역할
@@ -125,8 +125,8 @@ erDiagram
 | 상품 하나만 환불할 수 없고, DB와 결제사 기록이 맞지 않음 | 상품마다 결제가 한 건씩 생기는 구조 (결제사는 주문당 한 건) | **주문 → 주문 상품 → 결제 → 환불**로 분리, 주문 상품 단위 부분 취소 | 2개 중 1개 환불 시 남은 금액·재고 복구 확인 | [#2](https://github.com/ehdgn/devshop/pull/2) |
 | 두 사람이 동시에 마지막 재고를 사면 재고가 음수 | 재고를 확인하지 않고 차감 | `UPDATE … WHERE stock >= 수량` 한 번으로 확인과 차감, **결제 승인 전에** 재고부터 확보 | 재고 1개 상품을 두 계정으로 동시에 결제해 한 명만 성공 (수동 확인) | [#4](https://github.com/ehdgn/devshop/pull/4) |
 | 결제 안내 메일이 느리면 결제 전체가 느려짐 | 재고 행 잠금을 잡은 트랜잭션 안에서 메일 발송 | 주문이 커밋된 뒤에 메일 발송 | 결제 흐름 실행 확인 | [#24](https://github.com/ehdgn/devshop/pull/24) |
-| 결제사 승인을 기다리는 동안 같은 상품의 다른 결제가 줄을 서고, 승인 뒤 주문 저장이 실패하면 돈만 빠져나감 | 재고 차감(행 잠금), 결제사 HTTP 호출, 주문 저장이 한 트랜잭션 | 재고 확보(짧은 트랜잭션) → 승인(트랜잭션 밖) → 주문 저장으로 나누고, 저장 실패 시 결제 전액 취소 + 재고 복구. 같은 클래스 안의 `@Transactional` 호출은 프록시를 거치지 않아 `TransactionTemplate`으로 구간을 나눔 | 승인 실패·저장 실패·자동 취소 실패 단위 테스트 (보상 코드를 끄면 세 테스트가 실패하는 것까지 확인) | — |
-| 환불·취소로 재고를 되돌릴 때 그사이 다른 결제의 차감을 덮어쓸 수 있음 | 상품을 읽어 더한 값을 그대로 저장 | 차감처럼 `UPDATE … SET stock = stock + n` 한 번으로 | 단위 테스트 | — |
+| 결제사 승인을 기다리는 동안 같은 상품의 다른 결제가 줄을 서고, 승인 뒤 주문 저장이 실패하면 돈만 빠져나감 | 재고 차감(행 잠금), 결제사 HTTP 호출, 주문 저장이 한 트랜잭션 | 재고 확보(짧은 트랜잭션) → 승인(트랜잭션 밖) → 주문 저장으로 나누고, 저장 실패 시 결제 전액 취소 + 재고 복구. 같은 클래스 안의 `@Transactional` 호출은 프록시를 거치지 않아 `TransactionTemplate`으로 구간을 나눔 | 승인 실패·저장 실패·자동 취소 실패 단위 테스트 (보상 코드를 끄면 세 테스트가 실패하는 것까지 확인) | [#29](https://github.com/ehdgn/devshop/pull/29) |
+| 환불·취소로 재고를 되돌릴 때 그사이 다른 결제의 차감을 덮어쓸 수 있음 | 상품을 읽어 더한 값을 그대로 저장 | 차감처럼 `UPDATE … SET stock = stock + n` 한 번으로 | 단위 테스트 | [#29](https://github.com/ehdgn/devshop/pull/29) |
 | 주소만 봐서는 무슨 요청인지 알기 어려움 (`POST /owner/products/{id}/delete`, `GET /user/logout` 등 50여 개) | 동사를 주소에 넣고 모두 GET·POST로 처리 | 자원 중심 주소와 HTTP 메서드로 정리: 전체 수정은 PUT, 일부 변경은 PATCH, 삭제는 DELETE. HTML 폼은 숨은 `_method` 값 사용, 로그아웃은 POST로 | 모든 화면의 링크 162개 순회해 깨진 곳 0, 로그인 없이 보호 주소 32개 접근 시 모두 차단 | [#25](https://github.com/ehdgn/devshop/pull/25) |
 | 테스트가 가끔 실패하고 CI에서 돌릴 수 없음 | 테스트가 공용 개발 MySQL과 비밀 키를 그대로 씀 | 테스트 전용 설정(H2, 가짜 키)을 만들고 GitHub Actions로 PR·푸시마다 실행 | 비밀 키 없이 테스트 통과, GitHub에서 CI 통과 | [#26](https://github.com/ehdgn/devshop/pull/26) |
 
