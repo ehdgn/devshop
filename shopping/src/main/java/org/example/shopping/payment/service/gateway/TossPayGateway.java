@@ -1,5 +1,6 @@
 package org.example.shopping.payment.service.gateway;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.example.shopping.payment.dto.PaymentRequest;
@@ -8,6 +9,7 @@ import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
+import org.springframework.web.client.RestClientResponseException;
 import org.springframework.web.client.RestTemplate;
 
 import java.nio.charset.StandardCharsets;
@@ -20,6 +22,7 @@ import java.util.Map;
 @Slf4j
 public class TossPayGateway implements PaymentGateway {
 
+    private static final ObjectMapper JSON = new ObjectMapper();
     private final RestTemplate restTemplate;
 
     @Value("${payment.toss.secret-key}")
@@ -53,8 +56,24 @@ public class TossPayGateway implements PaymentGateway {
 
         } catch (Exception e){
             log.error("[TossPay] ERROR", e);
-            return PaymentResult.fail("TOSS_ERROR", e.getMessage());
+            return failure(e, "TOSS_ERROR");
         }
+    }
+
+    // 예외 메시지에는 결제사 주소와 응답 원문이 들어 있어 화면에 내보내지 않는다.
+    // 토스가 돌려준 오류 응답이면 그 안의 code·message(사용자용 문구)만 쓴다.
+    private PaymentResult failure(Exception e, String defaultCode) {
+        if (e instanceof RestClientResponseException ex) {
+            try {
+                Map<?, ?> body = JSON.readValue(ex.getResponseBodyAsString(StandardCharsets.UTF_8), Map.class);
+                if (body != null && body.get("message") != null) {
+                    return PaymentResult.fail(String.valueOf(body.get("code")), String.valueOf(body.get("message")));
+                }
+            } catch (Exception ignored) {
+                // 응답이 JSON 이 아니면 아래 기본 문구
+            }
+        }
+        return PaymentResult.fail(defaultCode, "결제사와 통신하지 못했어요. 잠시 후 다시 시도해 주세요.");
     }
 
     @Override
@@ -83,7 +102,7 @@ public class TossPayGateway implements PaymentGateway {
 
         } catch (Exception e) {
             log.error("[TossPay] Refund ERROR", e);
-            return PaymentResult.fail("TOSS_REFUND_ERROR", e.getMessage());
+            return failure(e, "TOSS_REFUND_ERROR");
 
         }
     }
