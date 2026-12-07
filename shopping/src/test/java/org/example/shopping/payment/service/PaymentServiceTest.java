@@ -2,6 +2,8 @@ package org.example.shopping.payment.service;
 
 import org.example.shopping._core.errors.exception.Exception400;
 import org.example.shopping._core.errors.exception.Exception403;
+import org.example.shopping._core.errors.exception.Exception500;
+import org.example.shopping.order.OrderService;
 import org.example.shopping.cart.Cart;
 import org.example.shopping.cart.CartRepository;
 import org.example.shopping.cartItem.CartItem;
@@ -22,18 +24,24 @@ import org.example.shopping.payment.service.gateway.PaymentResult;
 import org.example.shopping.product.Product;
 import org.example.shopping.product.ProductRepository;
 import org.example.shopping.users.User;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.transaction.TransactionStatus;
+import org.springframework.transaction.support.TransactionCallback;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Consumer;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
@@ -48,9 +56,21 @@ class PaymentServiceTest {
     @Mock CartItemRepository cartItemRepository;
     @Mock PaymentGatewayResolver gatewayResolver;
     @Mock PaymentGateway gateway;
+    @Mock OrderService orderService;
+    @Mock TransactionTemplate tx;
     @InjectMocks PaymentService paymentService;
 
     User owner = User.builder().id(1L).username("buyer").build();
+
+    // 테스트에서는 트랜잭션 없이 구간 안의 코드만 그대로 실행한다
+    @BeforeEach
+    void runTransactionBlocksDirectly() {
+        lenient().when(tx.execute(any())).thenAnswer(inv -> inv.<TransactionCallback<?>>getArgument(0).doInTransaction(null));
+        lenient().doAnswer(inv -> {
+            inv.<Consumer<TransactionStatus>>getArgument(0).accept(null);
+            return null;
+        }).when(tx).executeWithoutResult(any());
+    }
 
     // 상품 2개(10,000원 x1, 5,000원 x2)를 20,000원에 결제한 주문의 첫 번째 상품
     private OrderItem paidItem() {
@@ -99,7 +119,6 @@ class PaymentServiceTest {
         when(orderItemRepository.findById(10L)).thenReturn(Optional.of(item));
         when(gatewayResolver.resolve(PaymentMethod.TOSS_PAY)).thenReturn(gateway);
         when(gateway.refund(any())).thenReturn(PaymentResult.ok("pk"));
-        when(productRepository.findById(any())).thenReturn(Optional.of(item.getProduct()));
 
         paymentService.refund(10L, 1L, new PaymentRequest.RefundDTO());
 
@@ -110,7 +129,7 @@ class PaymentServiceTest {
         Payment payment = item.getOrder().getPayment();
         assertEquals(PaymentStatus.PARTIAL_REFUNDED, payment.getStatus());
         assertEquals(10_000L, payment.getRemainingAmount());
-        verify(item.getProduct()).increaseQuantity(1);
+        verify(productRepository).increaseStock(item.getProduct().getId(), 1);
     }
 
     @Test
@@ -175,5 +194,62 @@ class PaymentServiceTest {
         assertThrows(Exception400.class, () -> paymentService.approvePayment(owner, 7L, dto));
         verify(productRepository, never()).decreaseStock(any(), anyInt());
         verify(gatewayResolver, never()).resolve(any());
+    }
+
+    // 재고 1개(상품 5번, 2개)를 확보하고 20,000원 승인을 요청하는 결제
+    private PaymentRequest.CreateDTO approvable() {
+        Product product = product(10_000L);
+        when(product.getId()).thenReturn(5L);
+        when(cartRepository.findById(7L)).thenReturn(Optional.of(new Cart(owner)));
+        CartItem item = CartItem.builder().product(product).quantity(2).build();
+        when(cartItemRepository.findByCartId(7L)).thenReturn(List.of(item));
+        when(productRepository.decreaseStock(5L, 2)).thenReturn(1);
+        when(gatewayResolver.resolve(PaymentMethod.TOSS_PAY)).thenReturn(gateway);
+
+        PaymentRequest.CreateDTO dto = new PaymentRequest.CreateDTO();
+        dto.setMethod(PaymentMethod.TOSS_PAY);
+        dto.setAmount(20_000L);
+        dto.setPaymentKey("pk");
+        return dto;
+    }
+
+    @Test
+    void 결제사_승인이_실패하면_확보한_재고를_되돌린다() {
+        PaymentRequest.CreateDTO dto = approvable();
+        when(gateway.approve(dto)).thenReturn(PaymentResult.fail("REJECT", "한도 초과"));
+
+        assertThrows(Exception400.class, () -> paymentService.approvePayment(owner, 7L, dto));
+        verify(productRepository).increaseStock(5L, 2);
+        verify(orderService, never()).createOrder(any());
+        verify(gateway, never()).refund(any());
+    }
+
+    @Test
+    void 승인_후_주문_저장이_실패하면_결제를_전액_취소하고_재고를_되돌린다() {
+        PaymentRequest.CreateDTO dto = approvable();
+        when(gateway.approve(dto)).thenReturn(PaymentResult.ok("pk"));
+        when(orderService.createOrder(1L)).thenThrow(new RuntimeException("DB 연결 끊김"));
+        when(gateway.refund(any())).thenReturn(PaymentResult.ok("pk"));
+
+        Exception500 e = assertThrows(Exception500.class, () -> paymentService.approvePayment(owner, 7L, dto));
+
+        ArgumentCaptor<PaymentRequest.RefundDTO> cancel = ArgumentCaptor.forClass(PaymentRequest.RefundDTO.class);
+        verify(gateway).refund(cancel.capture());
+        assertEquals("pk", cancel.getValue().getPaymentKey());
+        assertEquals(20_000L, cancel.getValue().getAmount());
+        verify(productRepository).increaseStock(5L, 2);
+        assertTrue(e.getMessage().contains("결제를 취소했어요"));
+    }
+
+    @Test
+    void 자동_취소까지_실패하면_고객센터_안내를_보여준다() {
+        PaymentRequest.CreateDTO dto = approvable();
+        when(gateway.approve(dto)).thenReturn(PaymentResult.ok("pk"));
+        when(orderService.createOrder(1L)).thenThrow(new RuntimeException("DB 연결 끊김"));
+        when(gateway.refund(any())).thenReturn(PaymentResult.fail("TOSS_ERROR", "timeout"));
+
+        Exception500 e = assertThrows(Exception500.class, () -> paymentService.approvePayment(owner, 7L, dto));
+        assertTrue(e.getMessage().contains("고객센터"));
+        verify(productRepository).increaseStock(5L, 2);
     }
 }
