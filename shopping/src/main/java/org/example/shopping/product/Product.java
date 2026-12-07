@@ -93,12 +93,6 @@ public class Product {
         }
     }
 
-    // 환불 후 수량 증가 (결제 시 감소는 ProductRepository.decreaseStock)
-    public void increaseQuantity(int quantity) {
-        this.stockQuantity += quantity;
-        this.minusQuantity -= quantity;
-    }
-
     // 상태 변경
     public void updateStatus(ProductStatus status) {
         this.status = status;

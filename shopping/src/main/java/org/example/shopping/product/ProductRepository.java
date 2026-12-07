@@ -19,6 +19,12 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
             "WHERE p.id = :id AND p.stockQuantity >= :quantity")
     int decreaseStock(@Param("id") Long id, @Param("quantity") int quantity);
 
+    // 환불·결제 취소로 재고를 되돌린다. 엔티티를 읽어 더하면 그사이 다른 결제의 차감을 덮어쓸 수 있어 이것도 쿼리 하나로
+    @Modifying(flushAutomatically = true)
+    @Query("UPDATE Product p SET p.stockQuantity = p.stockQuantity + :quantity, " +
+            "p.minusQuantity = p.minusQuantity - :quantity WHERE p.id = :id")
+    int increaseStock(@Param("id") Long id, @Param("quantity") int quantity);
+
 
     @Query("SELECT p FROM Product p JOIN FETCH p.owner o WHERE o.id = :id ORDER BY p.createdAt DESC")
     List<Product> findAllWithUser(@Param("id") Long ownerId);

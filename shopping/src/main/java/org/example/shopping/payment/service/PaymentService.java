@@ -1,9 +1,11 @@
 package org.example.shopping.payment.service;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.example.shopping._core.errors.exception.Exception400;
 import org.example.shopping._core.errors.exception.Exception403;
 import org.example.shopping._core.errors.exception.Exception404;
+import org.example.shopping._core.errors.exception.Exception500;
 import org.example.shopping.cart.Cart;
 import org.example.shopping.cart.CartRepository;
 import org.example.shopping.cartItem.CartItem;
@@ -34,7 +36,9 @@ import org.example.shopping.users.MailService;
 import org.example.shopping.users.User;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
@@ -42,6 +46,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
@@ -56,6 +61,7 @@ public class PaymentService {
     private final HistoryRepository historyRepository;
     private final ProductRepository productRepository;
     private final MailService mailService;
+    private final TransactionTemplate tx;
 
     // 모의 결제는 돈 없이 주문이 완료되므로 설정으로 켠 환경(local, dev)에서만 받는다
     @Value("${payment.mock-enabled:false}")
@@ -121,12 +127,10 @@ public class PaymentService {
         }
     }
 
-    // ===================== 환불 후 수량 증가 감소 메서드 =====================
-    @Transactional
-    public void increaseQuantity(Long productId, Integer quantity) {
-        Product product = productRepository.findById(productId).orElseThrow(() -> new Exception404("NOT FOUND"));
-        product.increaseQuantity(quantity);
-        productRepository.save(product);
+    // 승인 실패·주문 저장 실패 때 확보했던 재고를 되돌린다
+    private void restoreStock(List<CartItem> items) {
+        tx.executeWithoutResult(status -> items.forEach(item ->
+                productRepository.increaseStock(item.getProduct().getId(), item.getQuantity())));
     }
 
     // ===================== 결제 =====================
@@ -145,23 +149,39 @@ public class PaymentService {
         placeOrder(user, checkItem, PaymentMethod.MOCK, "ORD-" + UUID.randomUUID(), "MOCK-" + UUID.randomUUID());
     }
 
-    // toss 결제
-    @Transactional
+    // toss 결제: 결제사 승인(HTTP)은 트랜잭션 밖에서 부른다. 안에서 부르면 응답을 기다리는 동안 재고 행 잠금이 풀리지 않는다.
+    // 같은 클래스 안의 @Transactional 메서드 호출은 프록시를 거치지 않아 적용되지 않으므로 TransactionTemplate 으로 구간을 나눈다.
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
     public PaymentResponse.PaymentResultDTO approvePayment(User sessionUser, Long cartId, PaymentRequest.CreateDTO createDTO) {
-        List<CartItem> checkItem = getChecked(cartId, sessionUser.getId());
-        // 금액은 브라우저가 보낸 값이라 승인 전에 서버 계산값과 맞춰본다
-        if (createDTO.getAmount() == null || createDTO.getAmount() != totalOf(checkItem)) {
-            throw new Exception400("결제 금액이 주문 금액과 일치하지 않습니다.");
-        }
-        // 재고를 먼저 확보한다: 승인 후에 재고가 부족하면 돈만 빠져나가기 때문 (승인 실패 시 롤백으로 복구)
-        reserveStock(checkItem);
+        // 1) 검증과 재고 확보만 짧게 커밋한다. 재고 확보를 승인보다 먼저 하는 건 승인 후 재고가 없으면 돈만 빠져나가기 때문
+        //    (상품 여러 개 중 하나라도 부족하면 이 트랜잭션이 롤백돼 앞서 뺀 재고도 돌아온다)
+        List<CartItem> checkItem = tx.execute(status -> {
+            List<CartItem> items = getChecked(cartId, sessionUser.getId());
+            // 금액은 브라우저가 보낸 값이라 승인 전에 서버 계산값과 맞춰본다
+            if (createDTO.getAmount() == null || createDTO.getAmount() != totalOf(items)) {
+                throw new Exception400("결제 금액이 주문 금액과 일치하지 않습니다.");
+            }
+            reserveStock(items);
+            return items;
+        });
+
+        // 2) 승인 (트랜잭션 밖): 실패하면 확보한 재고를 되돌린다
         PaymentGateway gateway = gatewayResolver.resolve(createDTO.getMethod());
         PaymentResult paymentResult = gateway.approve(createDTO);
         if (!paymentResult.isSuccess()) {
+            restoreStock(checkItem);
             throw new Exception400("결제 승인에 실패했습니다: " + paymentResult.getFailureMessage());
         }
 
-        Order order = placeOrder(sessionUser, checkItem, createDTO.getMethod(), createDTO.getOrderId(), createDTO.getPaymentKey());
+        // 3) 주문 저장: 실패하면 돈만 빠져나간 상태가 되므로 결제를 취소하고 재고를 되돌린다 (보상 처리)
+        Order order;
+        try {
+            order = tx.execute(status -> placeOrder(sessionUser, checkItem, createDTO.getMethod(),
+                    createDTO.getOrderId(), createDTO.getPaymentKey()));
+        } catch (RuntimeException e) {
+            log.error("[결제] 승인 후 주문 저장 실패 paymentKey={}", createDTO.getPaymentKey(), e);
+            throw compensate(gateway, createDTO, checkItem);
+        }
 
         List<PaymentResponse.PaymentResultDTO.PaymentItemDTO> items = order.getOrderItems().stream()
                 .map(item -> {
@@ -176,6 +196,24 @@ public class PaymentService {
         PaymentResponse.PaymentResultDTO result = new PaymentResponse.PaymentResultDTO();
         result.setItems(items);
         return result;
+    }
+
+    // 승인은 됐는데 주문을 저장하지 못했을 때: 결제 전액을 취소하고 재고를 되돌린 뒤, 사용자에게 보여 줄 예외를 만든다
+    private RuntimeException compensate(PaymentGateway gateway, PaymentRequest.CreateDTO createDTO, List<CartItem> checkItem) {
+        PaymentRequest.RefundDTO cancel = new PaymentRequest.RefundDTO();
+        cancel.setPaymentKey(createDTO.getPaymentKey());
+        cancel.setAmount(createDTO.getAmount());
+        cancel.setReason("주문 저장 실패로 자동 취소");
+        PaymentResult cancelResult = gateway.refund(cancel);
+        restoreStock(checkItem);
+
+        if (!cancelResult.isSuccess()) {
+            // shortcut: 로그로만 남긴다. 운영한다면 관리자 알림이나 결제사 조회로 맞춰 보는 작업(대사)이 필요하다
+            log.error("[결제] 자동 취소 실패 paymentKey={} code={} message={}", createDTO.getPaymentKey(),
+                    cancelResult.getFailureCode(), cancelResult.getFailureMessage());
+            return new Exception500("주문을 저장하지 못했고 결제가 자동 취소되지 않았을 수 있어요. 고객센터로 문의해 주세요.");
+        }
+        return new Exception500("주문을 저장하지 못해 결제를 취소했어요. 잠시 후 다시 시도해 주세요.");
     }
 
     // 승인된 결제로 주문 1건 + 주문상품 N개 + 결제 1건을 만든다
@@ -248,7 +286,7 @@ public class PaymentService {
             refund.refundCompleted();
             payment.refund(item.getAmount());
             item.refund();
-            increaseQuantity(item.getProduct().getId(), item.getQuantity());
+            productRepository.increaseStock(item.getProduct().getId(), item.getQuantity());
             recordStatus(item, reason);
         } else {
             refund.refundFailed(result.getFailureCode(), result.getFailureMessage());

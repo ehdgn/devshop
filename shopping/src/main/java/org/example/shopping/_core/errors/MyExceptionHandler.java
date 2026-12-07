@@ -11,8 +11,10 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.ModelAndView;
 
 import java.util.Map;
@@ -27,6 +29,13 @@ public class MyExceptionHandler {
     @ExceptionHandler(Exception400.class)
     public Object ex400(Exception400 e, HttpServletRequest request) {
         return respond(request, HttpStatus.BAD_REQUEST, e.getMessage(), null);
+    }
+
+    // 형식이 깨진 요청 본문(JSON)이나 숫자 자리에 글자가 온 주소(/products/abc)는 클라이언트 잘못이라 500 이 아니라 400
+    @ExceptionHandler({HttpMessageNotReadableException.class, MethodArgumentTypeMismatchException.class})
+    public Object badRequest(Exception e, HttpServletRequest request) {
+        log.warn("읽을 수 없는 요청 본문: {}", e.getMessage());
+        return respond(request, HttpStatus.BAD_REQUEST, "요청 형식이 올바르지 않습니다.", null);
     }
 
     @ExceptionHandler(Exception401.class)
