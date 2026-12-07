@@ -1,796 +1,264 @@
-# devshop-proj
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="shopping/src/main/resources/static/img/logo.svg">
+    <img src="shopping/src/main/resources/static/img/logo-on-light.svg" alt="devshop" height="56">
+  </picture>
+</p>
 
-# 개발자 용품 쇼핑몰 시스템
+<p align="center">
+  <b>개발자 책상 용품 입점형 쇼핑몰</b><br>
+  <a href="https://github.com/ehdgn/devshop/actions/workflows/ci.yml"><img src="https://github.com/ehdgn/devshop/actions/workflows/ci.yml/badge.svg?branch=develop" alt="CI"></a>
+</p>
 
-## 프로젝트 개요
+> 6인 팀 프로젝트(2025.12 ~ 2026.01, 6주)로 만든 쇼핑몰을, 10개월 뒤 혼자 다시 열어 **전체 코드를 점검하고 보안·설계 문제를 고친 기록**입니다.
+> 팀 단계에서 저는 **장바구니·주문·채팅**을 맡았고, 개선 단계에서는 다른 팀원이 만든 영역을 포함해 전 영역을 점검했습니다.
 
-개발자 용품 쇼핑몰 시스템은 개발자가 개발에 필요한 용품(키보드, 마우스, 모니터, 의자 등)을 구매할 수 있는 웹 기반 쇼핑몰 플랫폼입니다. 사용자(User), 판매자(Owner), 관리자(Admin)의 역할 기반 접근 제어를 통해 각 사용자 그룹에 맞는 기능을 제공하며, 상품 관리부터 주문, 결제, 리뷰에 이르기까지 쇼핑몰 운영의 전 과정을 하나의 서비스로 통합한 웹 애플리케이션입니다.
+![메인 화면](docs/images/01-home.png)
 
-### 해결하고자 하는 문제
+## 핵심 3가지
 
-기존 쇼핑몰 시스템들은 다음과 같은 문제점이 있습니다:
+**1. 동시에 결제해도 재고가 음수가 되지 않게** ([#4](https://github.com/ehdgn/devshop/pull/4))
+재고를 확인하지 않고 빼던 코드를 `UPDATE … SET stock = stock - n WHERE id = ? AND stock >= n` 한 번으로 바꿔, 확인과 차감이 끼어들 틈 없이 한 번에 일어나게 했습니다. 바뀐 행이 0이면 재고 부족입니다. 또 결제사 승인 **전에** 재고부터 확보해, "돈은 빠져나갔는데 재고가 없는" 순서를 없앴습니다. 이후 결제사 승인(HTTP)은 트랜잭션 밖으로 빼서 재고 잠금이 UPDATE 한 번 동안만 잡히게 하고, 승인 뒤 주문 저장이 실패하면 결제를 자동 취소하고 재고를 되돌리게 했습니다. 재고 1개 상품을 두 계정으로 동시에 결제해 한 명만 성공하는 것을 직접 확인했습니다 (자동화된 동시성 테스트는 아직 없음).
 
-- 복잡한 권한 관리로 인한 접근 제어 어려움
-- 판매자와 관리자의 기능 혼재로 인한 관리 비효율
-- 결제 시스템의 확장성 부족
-- 파일 업로드 및 관리의 비효율성
-- RESTful API 설계 미흡으로 인한 유지보수 어려움
+**2. 결제 구조를 결제사와 맞게 다시 설계** ([#2](https://github.com/ehdgn/devshop/pull/2))
+상품마다 결제가 한 건씩 생겨 결제사 기록(주문당 결제 1건)과 맞지 않았고, 상품 하나만 환불할 방법이 없었습니다. 주문 → 주문 상품 → 결제 → 환불로 나눠, 환불·구매 확정은 주문 상품 단위로, 돈은 결제 한 건에서 부분 취소되게 했습니다.
 
-### 제공하는 가치
-
-- **사용자**: 간편한 상품 조회, 장바구니 관리, 안전한 결제 경험 제공
-- **판매자**: 상품 등록 및 관리, 판매 통계 확인을 통한 효율적인 판매 관리
-- **관리자**: 사용자 관리, 판매자 승인, 카테고리 관리를 통한 플랫폼 운영
-<img width="1920" height="1080" alt="4" src="https://github.com/user-attachments/assets/19256b10-4012-48eb-9780-c2fe73038298" />
-
-
-## 기술 스택
-
-### Backend
-- **Framework**: Spring Boot 3.5.8
-- **Language**: Java 17
-- **ORM**: Spring Data JPA
-- **Database**: MySQL 8.0, H2 (개발 환경)
-- **Template Engine**: Mustache
-- **Security**: Spring Security Crypto (BCrypt)
-- **Validation**: Jakarta Bean Validation
-- **Build Tool**: Gradle
-
-### Frontend
-- **Template**: Mustache
-- **CSS**: Custom CSS
-- **JavaScript**: Vanilla JavaScript
-
-### External API
-- **결제**: Toss Payments API
-- **소셜 로그인**: 카카오 OAuth 2.0
-- **주소 검색**: 주소 API (Juso API)
-- **양방향 실시간 통신**: WebSocket API + STOMP
-- **스마트 에디터**: toast API
-- **이메일 인증**: Google SMTP
-
-### Development Tools
-- **IDE**: IntelliJ IDEA
-- **Version Control**: Git
-- **Database Console**: H2 Console (개발 환경)
-- **DBMS**: MySql
-
-
-<img width="1920" height="1080" alt="11" src="https://github.com/user-attachments/assets/931d438c-c3f7-4743-9d7f-649b8b68be63" />
-
-
-
-## 주요 기능
-
-### 1. 사용자 관리
-- 회원가입 및 로그인/로그아웃
-- 카카오 소셜 로그인 연동
-<img width="1920" height="1080" alt="17" src="https://github.com/user-attachments/assets/d804b033-d168-46d0-bec9-34a55284b02d" />
-
-- Google SMTP 활용 이메일 인증
-<img width="1920" height="1080" alt="15" src="https://github.com/user-attachments/assets/5fcd3b9f-5737-4136-b927-35fcf463bf02" />
-
-- 회원정보 조회 및 수정
-<img width="1920" height="1080" alt="25" src="https://github.com/user-attachments/assets/eb6df5c0-abe9-484c-b2c6-b59a9434335e" />
-
-- 아이디 중복 체크
-- 주소 검색 API 연동
-<img width="1920" height="1080" alt="16" src="https://github.com/user-attachments/assets/69e352b1-7a8d-475b-aacd-5aa4865ab75c" />
-
-- 비밀번호 암호화 (BCrypt)
-- 권한 기반 접근 제어 (USER, OWNER, ADMIN)
-<img width="1282" height="1346" alt="Interceptor" src="https://github.com/user-attachments/assets/0351baff-2908-45a7-af6f-41bf1af4ba8a" />
-
-
-### 2. 상품 관리
-- 상품 등록, 조회, 수정, 삭제 (판매자 권한)
-- 상품 이미지 업로드 및 관리
-- 상품 상태 관리 (ACTIVE, SOLD_OUT 등)
-- 카테고리별 상품 조회
-- 상품 상세 정보 조회
-- 상품별 매출 통계
-
-### 3. 카테고리 관리
-- 계층형 카테고리 구조 (상위/하위 카테고리)
-- 카테고리 등록, 조회, 수정, 삭제 (관리자 권한)
-- 카테고리 네비게이션 제공
-- 카테고리별 상품 분류
-
-### 4. 장바구니 관리
-- 장바구니 생성 (회원가입 시 자동 생성)
-- 상품 추가 및 삭제
-- 상품 선택/해제 기능
-- 전체 선택/해제 기능
-- 수량 및 옵션 변경
-- 장바구니 총액 계산
-- 선택된 상품 일괄 삭제
-
-### 5. 주문 관리
-- 주문 생성 (장바구니에서 선택된 상품 주문)
-- 주문 목록 조회
-- 주문 상세 조회
-- 주문 검색 기능 (키워드 기반)
-
-### 6. 결제 시스템
-- Toss Payments API 연동
-- Mock 결제 (테스트용)
-- 결제 준비 및 승인 프로세스
-- 결제 실패 처리
-- 환불 처리
-- PaymentGateway 패턴 적용 (확장성 고려)
-- 재고 차감 로직
-
-### 7. 리뷰 시스템
-- 리뷰 작성, 조회, 수정, 삭제
-- 리뷰 이미지 업로드 및 삭제
-- 상품별 리뷰 목록 조회
-- 내 리뷰 목록 조회
-- 상품별 리뷰 평점 통계
-
-### 8. 판매자 기능
-- 판매자 회원가입
-- 판매자 대시보드 (상품 통계)
-- 판매자 정보 수정
-- 판매자 상태 관리 (승인대기/승인/정지)
-- 판매자 - 관리자 간 1:1 채팅 기능
-
-### 9. 관리자 기능
-- 사용자 목록 조회 및 관리
-- 판매자 승인/거부/정지 처리
-- 판매자 상태 관리
-- 카테고리 작성, 조회, 수정, 삭제
-- 최근 가입 사용자 조회
-- 전체 상품에 대한 매출 통계 조회
-- 관리자 - 판매자 간 1:1 채팅 기능
-
-## 프로젝트 구조
-
+```mermaid
+erDiagram
+    ORDER ||--|{ ORDER_ITEM : "담긴 상품"
+    ORDER ||--|| PAYMENT : "결제 1건"
+    PAYMENT ||--o{ PAYMENT_REFUND : "부분 취소"
+    ORDER_ITEM ||--o{ PAYMENT_REFUND : "환불 대상"
+    ORDER {
+        string orderNumber
+    }
+    ORDER_ITEM {
+        string productName "주문 당시 이름"
+        long price "주문 당시 가격"
+        int quantity
+        long amount
+        enum status "PAID / CONFIRMED / REFUNDED"
+    }
+    PAYMENT {
+        string paymentKey "결제사 키, 유일"
+        long amount
+        long refundedAmount "누적 환불액"
+        enum status "SUCCESS / PARTIAL_REFUNDED / REFUNDED"
+    }
+    PAYMENT_REFUND {
+        long amount
+        enum status "REQUESTED / COMPLETED / FAILED"
+    }
 ```
-shopping/
-├── src/
-│   ├── main/
-│   │   ├── java/
-│   │   │   └── org/example/shopping/
-│   │   │       ├── _core/              # 공통 기능
-│   │   │       │   ├── config/        # 설정 (WebMvcConfig, RestTemplateConfig)
-│   │   │       │   ├── errors/        # 예외 처리 (MyExceptionHandler, Exception400~500)
-│   │   │       │   ├── interceptor/   # 인터셉터 (LoginInterceptor, OwnerInterceptor 등)
-│   │   │       │   ├── fileupload/    # 파일 업로드 (ImageUploadController)
-│   │   │       │   ├── infra/         # 외부 API 클라이언트 (KakaoOAuthClient)
-│   │   │       │   ├── paging/        # 페이징 (PageRequestDTO, PageResponseDTO)
-│   │   │       │   └── utils/         # 유틸리티 (FileUtil, ValidationUtils 등)
-│   │   │       ├── cart/              # 장바구니 관리
-│   │   │       ├── cartItem/          # 장바구니 항목
-│   │   │       ├── category/          # 카테고리 관리
-│   │   │       ├── order/             # 주문 관리
-│   │   │       ├── payment/           # 결제
-│   │   │       │   ├── dto/           # 결제 DTO
-│   │   │       │   ├── error/         # 결제 예외 처리
-│   │   │       │   ├── log/           # 결제 History 처리
-│   │   │       │   ├── paymentEnum/   # 결제 관련 Enum
-│   │   │       │   └── service/      # 결제 서비스 (PaymentGateway 패턴)
-│   │   │       ├── product/           # 상품 관리
-│   │   │       ├── review/            # 리뷰
-│   │   │       ├── users/             # 사용자 관리
-│   │   │       │   ├── user/         # 일반 사용자
-│   │   │       │   ├── owner/        # 판매자
-│   │   │       │   ├── admin/        # 관리자
-│   │   │       │   ├── dto/          # 사용자 DTO
-│   │   │       │   └── enums/        # 사용자 관련 Enum
-│   │   │       └── ShoppingApplication.java
-│   │   └── resources/
-│   │       ├── templates/              # Mustache 템플릿
-│   │       ├── static/                # 정적 리소스 (CSS, JS, 이미지)
-│   │       ├── db/                    # 초기 데이터 (data.sql)
-│   │       └── application*.yml       # 설정 파일
-│   └── test/                          # 테스트 코드
-├── build.gradle                       # Gradle 빌드 설정
-├── gradlew                            # Gradle Wrapper (Linux/Mac)
-└── gradlew.bat                        # Gradle Wrapper (Windows)
-```
+
+**3. 권한·보안 문제 10건** ([#1](https://github.com/ehdgn/devshop/pull/1) ~ [#8](https://github.com/ehdgn/devshop/pull/8), [#24](https://github.com/ehdgn/devshop/pull/24))
+아무 비밀번호로나 로그인되던 문제, 남의 주문을 환불할 수 있던 문제, 업로드 경로 조작, 카카오 계정 탈취, 저장형 XSS, 이메일 인증 우회, 돈 없이 주문이 완료되던 모의 결제 등을 고쳤습니다. 공통 원인은 **"로그인했는지"만 보고 "누구 것인지"는 보지 않았던 것**과 **브라우저가 보낸 값을 그대로 믿은 것**이었습니다. 위험한 곳부터 테스트를 붙이고 CI로 자동 실행되게 했습니다.
+
+## 한눈에 보기
+
+| | |
+|---|---|
+| 서비스 | 회원(구매), 입점사(판매), 관리자(운영) 세 역할이 있는 입점형 쇼핑몰 |
+| 기술 | Java 17, Spring Boot 3.5, Spring Data JPA, Mustache(서버 렌더링), WebSocket + STOMP(1:1 상담), MySQL / H2, Toast UI 편집기 |
+| 외부 연동 | 토스페이먼츠(결제·부분 취소), 카카오 로그인, 도로명 주소 API, Gmail SMTP(이메일 인증) |
+| 팀 단계 | 6명, 6주 |
+| 개선 단계 | 혼자, PR 26개 ([#1](https://github.com/ehdgn/devshop/pull/1) ~ [#28](https://github.com/ehdgn/devshop/pull/28), 디자인 시안 2개는 닫음) |
+| 테스트·CI | 테스트 31개 (단위 테스트 30개 + 앱 기동 테스트 1개), PR·푸시마다 GitHub Actions로 자동 실행 |
+
+## 내 역할
+
+**팀 단계 (2025.12 ~ 2026.01)**
+- 장바구니: 담기, 선택·전체 선택, 수량 변경, 선택 상품 삭제, 합계 계산
+- 주문: 주문 생성, 주문 번호, 주문 목록·상세·검색
+- 1:1 상담 채팅: 입점사와 관리자 사이의 WebSocket 채팅 화면과 권한
+- 아쉬운 점: 장바구니 주소를 동사·POST로만 만들어 당시 README에 스스로 "수정 요망"으로 남겼고, 개선 단계에서 정리했습니다 ([#25](https://github.com/ehdgn/devshop/pull/25)).
+
+**개선 단계 (2026.11 ~ 2026.12)**
+- 전체 코드 보안·설계 점검과 수정 (다른 팀원이 만든 결제·로그인·업로드·리뷰 포함)
+- 주문·결제 구조 재설계 (주문 → 주문 상품 → 결제 → 환불)
+- 주소를 자원 중심으로, 동작을 HTTP 메서드로 정리
+- 전 화면 디자인과 HTML 구조 개편, 예전 CSS 25개 정리, 로고·상품 이미지 새로 제작
+- 테스트 전용 설정과 CI 구축
+
+## 화면
+
+| 상품 상세 | 상세 설명 |
+|---|---|
+| ![상품 상세](docs/images/02-product.png) | ![상세 설명과 보조 그림](docs/images/03-product-detail.png) |
+| **장바구니** (헤더에 담긴 개수 배지) | **주문 내역** (구매 확정·결제 완료·환불) |
+| ![장바구니](docs/images/05-cart.png) | ![주문 내역](docs/images/06-orders.png) |
+| **판매자 센터** | **관리자 결제 내역** |
+| ![판매자 센터](docs/images/07-seller.png) | ![관리자 결제 내역](docs/images/09-admin-payments.png) |
+
+<p>
+  <img src="docs/images/10-mobile-home.png" alt="모바일 메인" width="240">
+  <img src="docs/images/11-mobile-product.png" alt="모바일 상품 상세" width="240">
+</p>
+
+## 개선 기록
+
+팀 프로젝트가 끝난 뒤 코드를 다시 읽으며 찾은 문제 중 중요한 것들입니다. 모든 수정은 PR로 나눠 올렸고, PR마다 **확인한 것과 확인하지 못한 것**을 함께 적었습니다. 항목을 누르면 펼쳐집니다.
+
+<details>
+<summary><b>보안</b> 10건</summary>
+
+| 문제 | 원인 | 해결 | 확인 | PR |
+|---|---|---|---|---|
+| 아무 비밀번호로나 로그인됨 | BCrypt 비밀번호 검증 코드가 주석 처리돼 있었음 | 검증 복구, 초기 데이터 비밀번호를 해시로 교체 | 실제 BCrypt 로 틀린 비밀번호·없는 아이디는 거부, 맞으면 로그인되는지 테스트 (검증 코드를 끄면 테스트가 실패하는 것까지 확인) | [#1](https://github.com/ehdgn/devshop/pull/1) |
+| 남의 주문 환불·상세 조회, 남의 장바구니로 결제, 남의 상품 수정 | 로그인 여부만 보고 **누구 것인지는** 확인하지 않음 | 서비스 계층에서 소유자 확인, 아니면 403 | 다른 계정으로 요청해 403 확인, 단위 테스트 | [#1](https://github.com/ehdgn/devshop/pull/1), [#4](https://github.com/ehdgn/devshop/pull/4), [#21](https://github.com/ehdgn/devshop/pull/21) |
+| 결제 금액을 바꿔 보내면 그 금액으로 결제됨 | 브라우저가 보낸 금액을 그대로 승인 요청 | 승인 전에 서버가 계산한 장바구니 합계와 비교 | 금액 조작 시 결제사 승인 요청 자체가 없음을 테스트로 확인 | [#1](https://github.com/ehdgn/devshop/pull/1) |
+| 업로드 폴더 밖에 파일 저장, `.html` 파일을 이미지로 위장해 스크립트 실행 | 원래 파일명을 그대로 쓰고, 브라우저가 보낸 Content-Type만 믿음 | `UUID.확장자`로만 저장, 확장자와 Content-Type 모두 확인, 경로가 폴더 밖이면 거부 | `../../evil.png`, 위장 `.html` 업로드 테스트 | [#5](https://github.com/ehdgn/devshop/pull/5) |
+| 카카오 로그인으로 다른 사람 계정에 들어감 | `닉네임_회원번호` 아이디로 기존 회원을 찾고, 모든 카카오 회원 비밀번호가 같은 값 | 카카오 회원번호(provider_id)로 찾고, 비밀번호는 무작위 해시 | 같은 아이디가 먼저 있어도 새 계정이 생기는지 테스트 | [#6](https://github.com/ehdgn/devshop/pull/6) |
+| 방 번호만 알면 남의 상담을 엿보고 메시지 전송 | WebSocket 구독·전송에 권한 확인이 없음 | 방 주인과 관리자만 구독·전송 허용 | 다른 방 구독 시 오류, 메시지 저장 안 됨 확인 | [#7](https://github.com/ehdgn/devshop/pull/7) |
+| 판매자가 상품 설명에 넣은 스크립트가 구매자·관리자 화면에서 실행 | 편집기 HTML을 이스케이프 없이 출력 | 저장할 때 jsoup으로 서식 태그만 남김 | `<script>`, `onerror` 등이 제거되는지 테스트 | [#8](https://github.com/ehdgn/devshop/pull/8) |
+| 이메일 인증 없이 아무 이메일로 가입 | "인증 완료" 표시가 브라우저에만 있었음 | 인증 결과를 서버 세션에 남겨 가입 때 확인, 5번 틀리면 번호 폐기 | 인증 없이 가입 요청 시 400 | [#24](https://github.com/ehdgn/devshop/pull/24) |
+| 돈 없이 주문이 완료됨 | 테스트용 모의 결제가 모든 환경에서 열려 있었음 | 설정으로 켠 개발 환경에서만 허용 | 개발 환경에서 버튼·결제 동작 확인 | [#24](https://github.com/ehdgn/devshop/pull/24) |
+| 정지된 입점사의 상품이 계속 팔림 | 상품 목록·결제가 입점사 상태를 보지 않음 | 정지·승인 대기 입점사 상품은 숨기고 장바구니·결제에서 차단 | 정지 시 목록에서 사라지고 상세 404, 해제하면 복구 | [#24](https://github.com/ehdgn/devshop/pull/24) |
+
+</details>
+
+<details>
+<summary><b>설계·동시성</b> 7건</summary>
+
+| 문제 | 원인 | 해결 | 확인 | PR |
+|---|---|---|---|---|
+| 상품 하나만 환불할 수 없고, DB와 결제사 기록이 맞지 않음 | 상품마다 결제가 한 건씩 생기는 구조 (결제사는 주문당 한 건) | **주문 → 주문 상품 → 결제 → 환불**로 분리, 주문 상품 단위 부분 취소 | 2개 중 1개 환불 시 남은 금액·재고 복구 확인 | [#2](https://github.com/ehdgn/devshop/pull/2) |
+| 두 사람이 동시에 마지막 재고를 사면 재고가 음수 | 재고를 확인하지 않고 차감 | `UPDATE … WHERE stock >= 수량` 한 번으로 확인과 차감, **결제 승인 전에** 재고부터 확보 | 재고 1개 상품을 두 계정으로 동시에 결제해 한 명만 성공 (수동 확인) | [#4](https://github.com/ehdgn/devshop/pull/4) |
+| 결제 안내 메일이 느리면 결제 전체가 느려짐 | 재고 행 잠금을 잡은 트랜잭션 안에서 메일 발송 | 주문이 커밋된 뒤에 메일 발송 | 결제 흐름 실행 확인 | [#24](https://github.com/ehdgn/devshop/pull/24) |
+| 결제사 승인을 기다리는 동안 같은 상품의 다른 결제가 줄을 서고, 승인 뒤 주문 저장이 실패하면 돈만 빠져나감 | 재고 차감(행 잠금), 결제사 HTTP 호출, 주문 저장이 한 트랜잭션 | 재고 확보(짧은 트랜잭션) → 승인(트랜잭션 밖) → 주문 저장으로 나누고, 저장 실패 시 결제 전액 취소 + 재고 복구. 같은 클래스 안의 `@Transactional` 호출은 프록시를 거치지 않아 `TransactionTemplate`으로 구간을 나눔 | 승인 실패·저장 실패·자동 취소 실패 단위 테스트 (보상 코드를 끄면 세 테스트가 실패하는 것까지 확인) | — |
+| 환불·취소로 재고를 되돌릴 때 그사이 다른 결제의 차감을 덮어쓸 수 있음 | 상품을 읽어 더한 값을 그대로 저장 | 차감처럼 `UPDATE … SET stock = stock + n` 한 번으로 | 단위 테스트 | — |
+| 주소만 봐서는 무슨 요청인지 알기 어려움 (`POST /owner/products/{id}/delete`, `GET /user/logout` 등 50여 개) | 동사를 주소에 넣고 모두 GET·POST로 처리 | 자원 중심 주소와 HTTP 메서드로 정리: 전체 수정은 PUT, 일부 변경은 PATCH, 삭제는 DELETE. HTML 폼은 숨은 `_method` 값 사용, 로그아웃은 POST로 | 모든 화면의 링크 162개 순회해 깨진 곳 0, 로그인 없이 보호 주소 32개 접근 시 모두 차단 | [#25](https://github.com/ehdgn/devshop/pull/25) |
+| 테스트가 가끔 실패하고 CI에서 돌릴 수 없음 | 테스트가 공용 개발 MySQL과 비밀 키를 그대로 씀 | 테스트 전용 설정(H2, 가짜 키)을 만들고 GitHub Actions로 PR·푸시마다 실행 | 비밀 키 없이 테스트 통과, GitHub에서 CI 통과 | [#26](https://github.com/ehdgn/devshop/pull/26) |
+
+</details>
+
+<details>
+<summary><b>기능 오류</b> 5건</summary>
+
+| 문제 | 원인 | 해결 | PR |
+|---|---|---|---|
+| 내 정보 수정 후 로그인이 안 됨 | 암호화된 비밀번호를 입력칸에 채워 보내, 저장할 때 다시 암호화 | 비밀번호는 매번 직접 입력 | [#17](https://github.com/ehdgn/devshop/pull/17) |
+| 상품 수정 때마다 카테고리가 첫 번째로 바뀜 | 수정 화면이 저장된 카테고리를 선택해 두지 않음 | 저장된 값 선택 | [#18](https://github.com/ehdgn/devshop/pull/18) |
+| 리뷰 별점 0점, 150자 넘는 내용이 저장됨 | 검증 그룹이 DTO 클래스만 가리켜 **기본 그룹 검사가 하나도 실행되지 않음** | 기본 검증으로 변경, `@Max` → `@Size` | [#24](https://github.com/ehdgn/devshop/pull/24) |
+| 사지 않은 상품에 리뷰를 여러 번 작성 | 구매 여부·중복 확인 없음 | 구매(환불 제외)한 상품에만, 상품당 한 번 | [#24](https://github.com/ehdgn/devshop/pull/24) |
+| 주소에 `&`·따옴표가 있으면 `&amp;` 로 보이고 저장할 때마다 바뀜 | 저장된 값을 JS 문자열에 넣어 다시 채움 | 입력칸 `value` 속성으로 채움 | [#24](https://github.com/ehdgn/devshop/pull/24) |
+
+</details>
+
+<details>
+<summary><b>성능</b> 4건</summary>
+
+| 문제 | 해결 | PR |
+|---|---|---|
+| 상품 별점 분포를 쿼리 6번으로 계산 | `GROUP BY` 한 번으로 | [#24](https://github.com/ehdgn/devshop/pull/24) |
+| 입점사 목록에서 입점사마다 상품 수 쿼리 | 입점사별 개수를 한 번에 집계 | [#24](https://github.com/ehdgn/devshop/pull/24) |
+| 모든 화면에서 헤더 카테고리 메뉴를 DB에서 다시 읽음 | 캐시하고 카테고리가 바뀔 때만 비움 | [#24](https://github.com/ehdgn/devshop/pull/24) |
+| 관리자 운영 현황 숫자를 목록 전체를 불러와 셈 | `count` 쿼리로 | [#23](https://github.com/ehdgn/devshop/pull/23) |
+
+</details>
+
+## AI 활용 방식
+
+개선 단계에서 AI(Claude Code)를 코드 점검과 수정에 함께 썼습니다.
+
+- **AI가 한 일:** 코드 탐색, 문제 후보 찾기, 수정 코드와 테스트 작성, 화면 개편과 그림 제작
+- **제가 한 일:** 무엇을 먼저 고칠지 정하기, 수정 범위와 기준 결정, PR 단위 나누기, 결과 확인과 머지 판단
+
+**제가 내린 결정과 이유**
+
+| 결정 | 고른 것 | 이유 |
+|---|---|---|
+| 고치는 순서 | 보안 → 설계 → 화면 | 돈과 계정이 걸린 문제가 남아 있으면 화면을 다듬어도 의미가 없어서 |
+| 주소 정리 범위 | 주소와 HTTP 메서드만 정리 (JSON API 분리는 하지 않음) | 서버가 HTML을 그리는 구조라 API 분리는 사실상 프론트엔드를 다시 짜는 일. 이 프로젝트는 개선 기록이 목적이라 범위를 좁힘 |
+| PUT과 PATCH 기준 | 화면에서 전체를 다시 저장하면 PUT, 한 부분만 바꾸면 PATCH, 같은 요청을 두 번 보내 결과가 달라지면(수량 +1) PATCH | PUT은 멱등해야 하지만 PATCH는 그렇지 않아도 됨(RFC 5789). 새 자원을 만드는 게 아니라 기존 자원 일부를 바꾸는 요청이라 POST 대신 PATCH |
+| 배포 | 이 프로젝트는 배포하지 않음 | 이 저장소는 코드 개선 기록에 집중하고, 배포·운영은 처음부터 설계하는 새 프로젝트에서 보여 주기로 |
+| 머지 | 열린 작업을 모두 합친 상태로 테스트·전체 화면 점검을 한 뒤 순서대로 머지 | 각각은 통과해도 합쳤을 때 깨지는 경우를 막으려고 |
+
+- **검증 방식:** 모든 수정을 로컬에서 직접 실행해 확인하고, PR에 확인한 것과 확인하지 못한 것을 나눠 적었습니다. AI 결과를 그대로 믿지 않은 사례:
+  - **테스트가 진짜 버그를 잡는지 확인:** AI가 쓴 로그인 테스트가 통과해도, 비밀번호 검증 코드를 일부러 꺼서 테스트가 실패하는지 본 뒤 되돌렸습니다. 결제 보상 처리 테스트도 같은 방식으로 확인했습니다.
+  - **수정의 부작용을 테스트로 발견:** 판매 불가 상품의 결제를 막는 로직을 넣자, 기존 결제 테스트의 가짜 상품이 기본값으로 '판매 불가'를 돌려줘 정상 결제 테스트가 실패했습니다. 원인을 확인해 기본값을 고치고, 차단되는 경우를 검증하는 테스트를 따로 추가했습니다.
+  - **좁았던 수정을 다시 검토:** 결제 메일을 트랜잭션 밖으로 뺀 수정을 다시 읽다가, 더 느린 결제사 승인 호출이 아직 재고 잠금 안에 있는 것을 찾았습니다. 트랜잭션을 나누는 방식(지금 구조)과 결제 대기 주문 방식을 비교해 고쳤습니다.
+
+## 돌아보며
+
+**다시 한다면**
+- 기능 개발 전에 "누가 이 데이터를 바꿀 수 있는가"를 표로 먼저 정하겠습니다.
+- PR 리뷰와 CI(자동 테스트)를 첫 주에 갖추겠습니다.
+- 결제처럼 돈이 오가는 흐름은 실패 시나리오(승인 후 저장 실패, 동시 결제)부터 테스트로 쓰겠습니다.
+
+**남은 한계**
+- 배포하지 않았습니다. 카카오 로그인 콜백 주소가 `localhost:8080`으로 고정돼 있습니다.
+- 결제 보상 처리는 서버가 살아 있을 때만 동작합니다. 승인 직후 서버가 죽거나, 승인 요청이 시간 초과돼 실제 승인 여부를 모르는 경우는 막지 못합니다. 결제 대기(PENDING) 주문을 먼저 만들고 결제사에 결제 상태를 조회해 맞춰 보는 작업(대사)이 다음 단계입니다.
+- 환불도 결제사 호출(HTTP)이 트랜잭션 안에 있습니다. 재고 잠금을 오래 잡지는 않아 승인보다 덜 급해 남겨 두었습니다.
+- 토스 실결제와 실제 인증 메일 수신은 확인하지 못했습니다 (모의 결제·로컬 확인만).
+- 서버가 HTML을 그리는 구조라, JSON으로 주고받는 REST API는 아닙니다. 주소와 HTTP 메서드만 자원 중심으로 정리했습니다.
 
 ## 실행 방법
 
-### 사전 요구사항
-- JDK 17 이상
-- MySQL 8.0 이상 (운영 환경) 또는 H2 (개발 환경)
-- Gradle 7.x 이상
+**필요한 것:** JDK 17
 
-### 환경 변수 설정
+**1. 외부 연동 설정 파일 만들기**
 
-프로젝트 루트에 `application-secret.yml` 파일을 생성하고 다음 설정을 추가하세요:
+키 값은 저장소에 올리지 않습니다. `shopping/src/main/resources/application-secret.yml`을 만들고, 값은 환경 변수에서 읽게 합니다.
 
 ```yaml
 oauth:
   kakao:
-    client-id: your_kakao_client_key
-    client-secret: your_kakao_secret_client_key
-
-tenco:
-  key: your_tenco_key
-
+    client-id: ${KAKAO_CLIENT_ID}
+    client-secret: ${KAKAO_SECRET}
 payment:
   toss:
-    client-key: your_toss_client_key
-    secret-key: your_toss_secret_key
-    base-url: https://api.tosspayments.com
-
+    secret-key: ${TOSS_SECRET}
+    client-key: ${TOSS_CLIENT}
+    base-url: ${TOSS_BASE_URL}
 address:
   juso:
-    key: your_juso_api_key
-
-database:
-	username: your_db_username
-	password: your_db_password
-
-file:
-  upload-patch: C:/shopImages/
-
-mail:
-  password: your_google_smtp_mail_passowrd
+    key: ${JUSO_KEY}
 ```
 
-### 데이터베이스 설정
+**2. 환경 변수 넣기**
 
-#### 개발 환경 (H2)
-- H2 데이터베이스 사용 (인메모리 모드)
-- H2 Console 활성화: http://localhost:8080/h2-console
-- JDBC URL: `jdbc:h2:mem:test;MODE=MySQL`
-- `application-local.yml`에서 H2 설정 사용
+`KAKAO_CLIENT_ID`, `KAKAO_SECRET`, `TOSS_CLIENT`, `TOSS_SECRET`, `TOSS_BASE_URL`, `JUSO_KEY`, `MAIL_PASSWORD`, `FILE_UPLOAD_PATH`(이미지 저장 폴더)
 
-#### 운영 환경 (MySQL)
-- MySQL 8.0 이상 필요
-- 데이터베이스 생성:
-```sql
-CREATE DATABASE shopping CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-```
-- `application-dev.yml`에서 MySQL 설정 사용
+값이 하나라도 비어 있으면 앱이 시작되지 않습니다. 실제 키가 없으면 아무 값이나 넣어도 시작되고, 그 기능(결제·카카오 로그인·주소 검색·메일)만 동작하지 않습니다. MySQL을 쓰는 `dev` 프로필은 `DB_USERNAME`, `DB_PASSWORD`도 필요합니다.
 
-### 빌드 및 실행
+**3. 실행**
 
-#### Windows 환경
 ```bash
-# 프로젝트 클론
-git clone [repository-url]
-cd devshop-proj/shopping
-
-# Gradle 빌드
-gradlew.bat build
-
-# 애플리케이션 실행
-gradlew.bat bootRun
-
-# 또는 JAR 파일로 실행
-java -jar build/libs/shopping-0.0.1-SNAPSHOT.jar
+cd shopping
+./gradlew bootRun --args='--spring.profiles.active=local,secret'
 ```
 
-#### Linux/Mac 환경
+- `local` 프로필은 메모리 DB(H2)를 쓰고, 시작할 때 `db/data.sql`로 데모 데이터를 넣습니다. 모의 결제(돈 없이 주문 완료)는 `local`·`dev` 프로필에서만 켜집니다.
+- 접속: http://localhost:8080
+
+**데모 계정** (비밀번호는 모두 `12341234`)
+
+| 아이디 | 역할 |
+|---|---|
+| user01 | 관리자 |
+| user02 | 입점사 |
+| user03 | 일반 회원 |
+| user04 | 입점사 |
+
+**테스트**
+
 ```bash
-# 프로젝트 클론
-git clone [repository-url]
-cd devshop-proj/shopping
-
-# Gradle 빌드
-./gradlew build
-
-# 애플리케이션 실행
-./gradlew bootRun
-
-# 또는 JAR 파일로 실행
-java -jar build/libs/shopping-0.0.1-SNAPSHOT.jar
+cd shopping
+./gradlew test
 ```
 
-### 접속 정보
+테스트는 전용 설정(`src/test/resources/application-test.yml`: H2, 가짜 키)을 써서 위 설정 파일이나 환경 변수 없이도 돌아갑니다. GitHub Actions도 같은 방식으로 PR·푸시마다 실행합니다.
 
-- **애플리케이션**: http://localhost:8080
-- **H2 Console** (개발 환경): http://localhost:8080/h2-console
+## 프로젝트 구조
 
-## URL 매핑
-
-### 홈/메인
-
-| HTTP Method | URL | 설명 | 권한 | 비고 |
-|------------|-----|------|------|------|
-| GET | `/` | 메인 페이지 (상품 목록) | 비로그인 | |
-
-### 사용자 인증
-
-| HTTP Method | URL | 설명 | 권한 | 비고 |
-|------------|-----|------|------|------|
-| GET | `/user/login` | 로그인 화면 | 비로그인 | |
-| POST | `/user/login` | 로그인 처리 | 비로그인 | |
-| GET | `/user/logout` | 로그아웃 | 로그인 필요 | 수정 요망: DELETE `/sessions` 또는 POST `/auth/logout` |
-| GET | `/user/join` | 회원가입 화면 | 비로그인 | |
-| POST | `/user/join` | 회원가입 처리 | 비로그인 | |
-| GET | `/kakao` | 카카오 로그인 콜백 | 비로그인 | |
-
-### 사용자 정보
-
-| HTTP Method | URL | 설명 | 권한 | 비고 |
-|------------|-----|------|------|------|
-| GET | `/user/update` | 회원정보 수정 화면 | 로그인 필요 | 수정 요망: GET `/me` |
-| POST | `/user/update` | 회원정보 수정 처리 | 로그인 필요 | 수정 요망: PUT `/me` 또는 PATCH `/me` |
-
-### 상품
-
-| HTTP Method | URL | 설명 | 권한 | 비고 |
-|------------|-----|------|------|------|
-| GET | `/products/{productId}` | 상품 상세 조회 (사용자) | 비로그인 | |
-| GET | `/category/{categoryId}` | 카테고리별 상품 목록 | 비로그인 | |
-| GET | `/owner/products` | 상품 목록 (판매자) | 판매자 | |
-| GET | `/owner/products/status/{status}` | 상태별 상품 목록 (판매자) | 판매자 | |
-| GET | `/owner/products/category/{categoryId}` | 카테고리별 상품 목록 (판매자) | 판매자 | |
-| GET | `/owner/products/save` | 상품 등록 화면 | 판매자 | 수정 요망: GET `/owner/products` (생성 폼은 선택적) |
-| POST | `/owner/products/save` | 상품 등록 처리 | 판매자 | 수정 요망: POST `/owner/products` |
-| GET | `/owner/products/{id}/edit` | 상품 수정 화면 | 판매자 | 수정 요망: GET `/owner/products/{id}` (수정 폼은 선택적) |
-| POST | `/owner/products/{id}/edit` | 상품 수정 처리 | 판매자 | 수정 요망: PUT `/owner/products/{id}` 또는 PATCH `/owner/products/{id}` |
-| POST | `/owner/products/{id}/delete` | 상품 삭제 | 판매자 | 수정 요망: DELETE `/owner/products/{id}` |
-| GET | `/owner/products/{id}` | 상품 상세 조회 (판매자) | 판매자 | |
-
-### 카테고리
-
-| HTTP Method | URL | 설명 | 권한 | 비고 |
-|------------|-----|------|------|------|
-| GET | `/admin/categories/save` | 카테고리 등록 화면 | 관리자 | 수정 요망: GET `/admin/categories` (생성 폼은 선택적) |
-| POST | `/admin/categories/child-save` | 하위 카테고리 등록 처리 | 관리자 | 수정 요망: POST `/admin/categories` (body에 type 구분) |
-| POST | `/admin/categories/parent-save` | 상위 카테고리 등록 처리 | 관리자 | 수정 요망: POST `/admin/categories` (body에 type 구분) |
-| GET | `/admin/categories/list` | 카테고리 목록 조회 | 관리자 | 수정 요망: GET `/admin/categories` (/list 제거) |
-| GET | `/categories/nav` | 카테고리 네비게이션 | 비로그인 | |
-| GET | `/admin/categories/{id}/edit` | 카테고리 수정 화면 | 관리자 | |
-| POST | `/admin/categories/{id}/edit` | 카테고리 수정 | 관리자 | |
-| POST | `/admin/categories/{id}/delete` | 카테고리 삭제 | 관리자 | |
-
-### 장바구니
-
-| HTTP Method | URL | 설명 | 권한 | 비고 |
-|------------|-----|------|------|------|
-| GET | `/cart/list` | 장바구니 목록 조회 | 로그인 필요 | |
-| POST | `/cart/add` | 장바구니에 상품 추가 | 로그인 필요 | 수정 요망: POST `/cart/items` |
-| POST | `/cart/delete-checked` | 선택된 항목 일괄 삭제 | 로그인 필요 | 수정 요망: DELETE `/cart/items` (body에 선택된 항목) |
-| POST | `/cart/{cartItemId}/delete` | 장바구니 항목 삭제 | 로그인 필요 | 수정 요망: DELETE `/cart/items/{cartItemId}` |
-| POST | `/cart/{cartItemId}/update-check` | 장바구니 항목 선택 상태 변경 | 로그인 필요 | 수정 요망: PATCH `/cart/items/{cartItemId}` (body에 checked 상태) |
-| POST | `/cart/toggle-all` | 전체 선택/해제 | 로그인 필요 | 수정 요망: PATCH `/cart` (body에 전체 선택 상태) |
-| POST | `/cart/{cartItemId}/update-option` | 장바구니 항목 옵션 변경 | 로그인 필요 | 수정 요망: PATCH `/cart/items/{cartItemId}` (body에 옵션 정보) |
-
-### 리뷰
-
-| HTTP Method | URL | 설명 | 권한 | 비고 |
-|------------|-----|------|------|------|
-| GET | `/review/{productId}/save` | 리뷰 작성 화면 | 로그인 필요 | |
-| POST | `/review/{productId}/save` | 리뷰 작성 처리 | 로그인 필요 | |
-| GET | `/products/{productId}/review` | 상품별 리뷰 목록 조회 | 비로그인 | |
-| GET | `/products/{productId}/statistics` | 상품별 리뷰 통계 조회 | 비로그인 | |
-| GET | `/review/list` | 내 리뷰 목록 조회 | 로그인 필요 | |
-| GET | `/review/{reviewId}` | 리뷰 상세 조회 | 로그인 필요 | |
-| GET | `/review/{reviewId}/update` | 리뷰 수정 화면 | 로그인 필요 | |
-| POST | `/review/{reviewId}/update` | 리뷰 수정 처리 | 로그인 필요 | 수정 요망: PUT `/review/{reviewId}` 또는 PATCH `/review/{reviewId}` |
-| POST | `/review/{reviewId}/delete` | 리뷰 삭제 | 로그인 필요 | 수정 요망: DELETE `/review/{reviewId}` |
-| POST | `/review/{reviewId}/review-image/delete` | 리뷰 이미지 삭제 | 로그인 필요 | 수정 요망: DELETE `/review/{reviewId}/images` |
-
-### 주문
-
-| HTTP Method | URL | 설명 | 권한 | 비고 |
-|------------|-----|------|------|------|
-| GET | `/order/list` | 주문 목록 조회 | 로그인 필요 | |
-| GET | `/order/detail` | 주문 상세 조회 | 로그인 필요 | |
-
-### 결제
-
-| HTTP Method | URL | 설명 | 권한 | 비고 |
-|------------|-----|------|------|------|
-| GET | `/payment` | 결제 화면 | 로그인 필요 | |
-| POST | `/payment/cart/{cartId}` | 결제 생성 (Mock) | 로그인 필요 | |
-| GET | `/payment/cart/{cartId}/approve` | 결제 승인 처리 | 로그인 필요 | 수정 요망: POST `/payment/cart/{cartId}/approve` (GET → POST) => 수정 시 로직 흐름 꼬임 |
-| GET | `/payment/cart/{cartId}/fail` | 결제 실패 화면 | 로그인 필요 | |
-| POST | `/payment/{id}/refund` | 환불 처리 | 로그인 필요 | |
-
-### 관리자
-
-| HTTP Method | URL | 설명 | 권한 | 비고 |
-|------------|-----|------|------|------|
-| GET | `/admin/main` | 관리자 대시보드 | 관리자 | |
-| GET | `/admin/list` | 사용자 목록 조회 | 관리자 | |
-| POST | `/admin/user/{userId}/delete` | 사용자 삭제 | 관리자 | 수정 요망: DELETE `/admin/users/{userId}` |
-| GET | `/admin/owner/list` | 판매자 목록 조회 | 관리자 | |
-| POST | `/admin/owner/{ownerId}/approve` | 판매자 승인 | 관리자 | 수정 요망: PATCH `/admin/owners/{ownerId}` (body에 status 변경) |
-| POST | `/admin/owner/{ownerId}/suspension` | 판매자 정지 | 관리자 | 수정 요망: PATCH `/admin/owners/{ownerId}` (body에 status 변경) |
-| GET | `/admin/owner/{ownerId}/detail` | 판매자 상세 조회 | 관리자 | |
-| GET | `/admin/chat/list` | 채팅방 목록 조회 | 관리자 | |
-| GET | `/admin/chat/{chatRoomId}` | 특정한 채팅방 입장 | 관리자 | |
-| GET | `/admin/statistics` | 통합 매출 통계 화면 | 관리자 | |
-
-
-### 판매자
-
-| HTTP Method | URL | 설명 | 권한 | 비고 |
-|------------|-----|------|------|------|
-| GET | `/owner/join` | 판매자 회원가입 화면 | 비로그인 | |
-| POST | `/owner/join` | 판매자 회원가입 처리 | 비로그인 | |
-| GET | `/owner/logout` | 판매자 로그아웃 | 판매자 | 수정 요망: DELETE `/sessions` 또는 POST `/auth/logout` |
-| GET | `/owner/update` | 판매자 정보 수정 화면 | 판매자 | 수정 요망: GET `/owner/me` |
-| POST | `/owner/update` | 판매자 정보 수정 처리 | 판매자 | 수정 요망: PUT `/owner/me` 또는 PATCH `/owner/me` |
-| GET | `/owner/dashboard` | 판매자 대시보드 | 판매자 | |
-| GET | `/owner/chatRoom/me` | 판매자 채팅 생성 | 판매자 | |
-| POST | `/chatRoom/delete` | 1:1 채팅방 삭제 | 판매자 | |
-
-### 기타
-
-| HTTP Method | URL | 설명 | 권한 | 비고 |
-|------------|-----|------|------|------|
-| GET | `/popup/juso` | 주소 검색 팝업 | 비로그인 | |
-| POST | `/popup/juso` | 주소 검색 처리 | 비로그인 | |
-| POST | `user/email/send` | 인증 이메일 발송 처리 | 비로그인 | |
-| POST | `user/email/verify` | 인증 번호 검증 처리 | 비로그인 | |
-| GET | `/test` | 테스트 페이지 | 비로그인 | |
-| POST | `/api/upload/editor-image` | 이미지 업로드 (에디터용) | 로그인 필요 | |
-
-## 주요 기술 특징
-
-### 보안
-- BCrypt를 이용한 비밀번호 암호화
-- 세션 기반 인증
-- 인터셉터를 통한 접근 제어
-- 권한별 기능 분리 (USER, OWNER, ADMIN)
-
-### 예외 처리
-- 커스텀 예외 클래스 (Exception400, 401, 403, 404, 500)
-- GlobalExceptionHandler를 통한 전역 예외 처리
-- 사용자 친화적 에러 메시지 제공
-- 결제 시스템용 BusinessException 및 ErrorCode 패턴 적용
-
-### 데이터베이스
-- JPA를 통한 ORM
-- 트랜잭션 관리 (@Transactional)
-- 연관관계 매핑 (OneToOne, ManyToOne, OneToMany)
-- BaseTimeEntity를 통한 공통 필드 관리
-
-### 파일 업로드
-- 이미지 파일 업로드 지원 (상품 이미지, 리뷰 이미지)
-- 파일 유효성 검증 (이미지 파일만 허용)
-- UUID 기반 파일명 생성
-- 최대 파일 크기: 10MB
-- 파일 저장 경로: `C:/shopImages/` (Windows 환경)
-- 정적 리소스 핸들러 설정
-
-### 인터셉터
-- **LoginInterceptor**: 로그인 필수 페이지 보호
-- **OwnerInterceptor**: 판매자 권한 검증
-- **AdminInterceptor**: 관리자 권한 검증
-- **SessionInterceptor**: 세션 정보 전역 제공
-- **CategoryInterceptor**: 카테고리 정보 전역 제공
-
-### 결제 시스템
-- PaymentGateway 패턴 적용 (확장성 고려)
-- Toss Payments API 연동
-- Mock 결제 지원 (테스트용)
-- 결제 승인 및 환불 처리
-- 결제 상태 관리
-
-### 검증 및 유틸리티
-- Jakarta Bean Validation 활용
-- ValidationGroups를 통한 그룹별 검증
-- ValidationUtils를 통한 중앙화된 검증 처리
-- MoneyUtils, MyDateUtil 등 유틸리티 클래스 제공
-
-## 개발 환경 설정
-
-### IDE 설정
-- IntelliJ IDEA 권장
-- Lombok 플러그인 설치 필요
-- Java 17 SDK 설정
-
-### 데이터베이스 설정
-
-#### 개발 환경 (H2)
-- H2 데이터베이스 사용 (인메모리 모드)
-- H2 Console 활성화: http://localhost:8080/h2-console
-- JDBC URL: `jdbc:h2:mem:test;MODE=MySQL`
-- `application-local.yml`에서 H2 설정 사용
-
-#### 운영 환경 (MySQL)
-- MySQL 8.0 이상 필요
-- 데이터베이스 생성:
-```sql
-CREATE DATABASE shopping CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 ```
-- `application-dev.yml`에서 MySQL 설정 사용
-
-### 프로필 설정
-
-애플리케이션 실행 시 프로필을 선택할 수 있습니다:
-
-- **local**: H2 데이터베이스 사용 (개발 환경)
-- **dev**: MySQL 데이터베이스 사용 (개발 환경)
-- **prod**: MySQL 데이터베이스 사용 (운영 환경)
-
-`application.yml`에서 활성 프로필을 설정합니다.
-
-## 프로젝트를 통해 얻은 경험
-
-- Spring Boot MVC 구조 설계 및 구현
-- JPA 연관관계 및 ERD 설계
-- 권한 분리 및 인증/인가 처리
-- 파일 업로드 및 관리 시스템 구현
-- 쇼핑몰 핵심 기능 구현 경험
-- 결제 시스템 연동 (Toss Payments)
-- 소셜 로그인 연동 (카카오 OAuth)
-- 인터셉터를 통한 접근 제어 구현
-- 예외 처리 및 에러 핸들링
-- RESTful API 설계 고려사항 학습
-- PaymentGateway 패턴을 통한 확장 가능한 아키텍처 설계
-
-
-## 향후 개선 사항
-
-- JWT 기반 인증 방식 도입 
-- 관리자 대시보드 고도화    
-- 상품 검색 및 필터링    
-- 결제 시스템 고도화     
-- 테스트 코드 작성
-- Naver 로그인 도입
-- 
-
----
-
-## 한 줄 요약
-
-> **Spring Boot와 Mustache를 활용한
-> 권한 기반 개발자 용품 쇼핑몰 웹 애플리케이션**
-
-
-
-
----
-
-<div align="center">
-
-<br/>
-
-![Java](https://img.shields.io/badge/Java-17-007396?style=flat-square\&logo=java\&logoColor=white)
-![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.x-6DB33F?style=flat-square\&logo=springboot\&logoColor=white)
-![JPA](https://img.shields.io/badge/JPA-Hibernate-59666C?style=flat-square)
-![MySQL](https://img.shields.io/badge/MySQL-8.0-4479A1?style=flat-square\&logo=mysql\&logoColor=white)
-![Mustache](https://img.shields.io/badge/Mustache-Template-000000?style=flat-square)
-![Git](https://img.shields.io/badge/Git-Version_Control-F05032?style=flat-square\&logo=git\&logoColor=white)
-
-</div>
-
----
-
-
-<h3 align="center">🏅 Stats</h3>
-
-<table width="100%" align = "center">
-<tr>
-  <th>팀원</th>
-  <th>GitHub Stats</th>
-  <th>Top Languages</th>
-</tr>
-
-<tr>
-  <td align="center">
-    <a href="https://github.com/Kitbomin" target="_blank" >
-      <img src="https://avatars.githubusercontent.com/u/127817110?v=4" width="100" border-radius="50%"/><br/>
-      Kitbomin
-    </a>
-  </td>
-  <td><img src="https://github-readme-stats.vercel.app/api?username=Kitbomin&custom_title=Kitbomin's%20Github%20Stat&bg_color=180,ffffff,&title_color=000000&text_color=000000" width="100%"/></td>
-  <td><img src="https://github-readme-stats.vercel.app/api/top-langs/?username=Kitbomin&layout=compact&bg_color=180,ffffff,&title_color=000000&text_color=000000" width="100%"/></td>
-</tr>
-
-<tr>
-  <td align="center">
-    <a href="https://github.com/ehdgn" target="_blank">
-      <img src="https://avatars.githubusercontent.com/u/181971909?v=4" width="100" border-radius="50%"/><br/>
-      ehdgn
-    </a>
-  </td>
-  <td><img src="https://github-readme-stats.vercel.app/api?username=ehdgn&custom_title=ehdgn's%20Github%20Stat&bg_color=180,ffffff,&title_color=000000&text_color=000000" width="100%"/></td>
-  <td><img src="https://github-readme-stats.vercel.app/api/top-langs/?username=ehdgn&layout=compact&bg_color=180,ffffff,&title_color=000000&text_color=000000" width="100%"/></td>
-</tr>
-
-<tr>
-  <td align="center">
-    <a href="https://github.com/kim-se-hoon" target="_blank">
-      <img src="https://avatars.githubusercontent.com/u/219491357?v=4" width="100" border-radius="50%"><br/>
-      kim-se-hoon
-    </a>
-  </td>
-  <td><img src="https://github-readme-stats.vercel.app/api?username=kim-se-hoon&custom_title=kim-se-hoon's%20Github%20Stat&bg_color=180,ffffff,&title_color=000000&text_color=000000" width="100%"/></td>
-  <td><img src="https://github-readme-stats.vercel.app/api/top-langs/?username=kim-se-hoon&layout=compact&bg_color=180,ffffff,&title_color=000000&text_color=000000" width="100%"/></td>
-</tr>
-
-<tr>
-  <td align="center">
-    <a href="https://github.com/jihoonjeong56" target="_blank">
-      <img src="https://avatars.githubusercontent.com/u/100738560?v=4" width="100" border-radius="50%"/><br/>
-      jihoonjeong56
-    </a>
-  </td>
-  <td><img src="https://github-readme-stats.vercel.app/api?username=jihoonjeong56&custom_title=jihoonjeong56's%20Github%20Stat&bg_color=180,ffffff,&title_color=000000&text_color=000000" width="100%"/></td>
-  <td><img src="https://github-readme-stats.vercel.app/api/top-langs/?username=jihoonjeong56&layout=compact&bg_color=180,ffffff,&title_color=000000&text_color=000000" width="100%"/></td>
-</tr>
-</table>
-
-
----
-
-
-
-
-
-```mermaid
-erDiagram
-    USER ||--o| USER_ROLE : "has"
-    USER ||--o| CART : "owns"
-    USER ||--o{ ORDER : "places"
-    USER ||--o{ PAYMENT : "makes"
-    USER ||--o{ PAYMENT_REFUND : "requests"
-    USER ||--o{ REVIEW : "writes"
-    USER ||--o{ HISTORY : "generates"
-    USER ||--o| OWNER : "registers_as"
-
-    OWNER ||--o{ PRODUCT : "manages"
-    CATEGORY ||--o{ PRODUCT : "contains"
-    CATEGORY ||--o{ CATEGORY : "parent_of"
-
-    CART ||--o{ CART_ITEM : "contains"
-    PRODUCT ||--o{ CART_ITEM : "added_to"
-
-    ORDER ||--o{ PAYMENT : "consists_of"
-    PRODUCT ||--o{ PAYMENT : "ordered_item"
-
-    PAYMENT ||--o{ PAYMENT_REFUND : "refunded_by"
-    PAYMENT ||--o{ HISTORY : "logged_to"
-
-    PRODUCT ||--o{ REVIEW : "has"
-
-    USER {
-        Long id PK
-        String username
-        String password
-        String nickname
-        String email
-        String phoneNumber
-        LocalDate birthday
-        Gender gender
-        OAuthProvider provider
-        String addrDetail
-        String jibunAddr
-        String roadAddr
-        String zipNo
-        LocalDateTime createdAt
-        LocalDateTime updatedAt
-    }
-
-    USER_ROLE {
-        Long id PK
-        RoleType role
-        Long userId FK
-    }
-
-    OWNER {
-        Long id PK
-        String name
-        OwnerStatus status
-        Long userId FK
-    }
-
-    CATEGORY {
-        Long id PK
-        String categoryName
-        int depth
-        Long displayOrder
-        Long parentCategoryId FK
-        LocalDateTime createdAt
-        LocalDateTime updatedAt
-    }
-
-    PRODUCT {
-        Long id PK
-        String productName
-        String productCode
-        Long price
-        int stockQuantity
-        String description
-        String thumbnailUrl
-        ProductStatus status
-        Long categoryId FK
-        Long ownerId FK
-        Timestamp createdAt
-    }
-
-    CART {
-        Long id PK
-        Long amount
-        Long userId FK
-    }
-
-    CART_ITEM {
-        Long id PK
-        Integer quantity
-        Long totalPrice
-        Boolean isChecked
-        Long cartId FK
-        Long productId FK
-    }
-
-    ORDER {
-        Long id PK
-        String orderNumber
-        Long userId FK
-        LocalDateTime createdAt
-    }
-
-    PAYMENT {
-        Long id PK
-        String orderId FK
-        Long productId FK
-        Long userId FK
-        String productName
-        String productCode
-        Integer quantity
-        Long amount
-        PaymentMethod method
-        PaymentStatus status
-        String paymentKey
-        LocalDateTime approvedAt
-        LocalDateTime requestedAt
-    }
-
-    PAYMENT_REFUND {
-        Long id PK
-        Long paymentId FK
-        Long userId FK
-        Long amount
-        String reason
-        RefundStatus status
-        LocalDateTime requestedAt
-        LocalDateTime completedAt
-    }
-
-    REVIEW {
-        Long id PK
-        Long productId FK
-        Long userId FK
-        String content
-        int rating
-        String reviewImage
-        LocalDateTime createdAt
-        LocalDateTime updatedAt
-    }
-
-    HISTORY {
-        Long id PK
-        Long paymentId FK
-        Long userId FK
-        Long productId FK
-        String productName
-        String productCode
-        Integer quantity
-        Long amount
-        String old_value
-        String new_value
-        String reason
-        Timestamp createdAt
-        Timestamp updateAt
-    }
-
-    CHAT_ROOM {
-        Long id PK
-        Long adminId
-        Long userId
-        LocalDateTime createdAt
-        LocalDateTime updatedAt
-    }
-
-    CHAT {
-        Long id PK
-        Long chatRoomId FK
-        String message
-        SenderRole sender
-        LocalDateTime createdAt
-    }
-
-
+shopping/src/main/java/org/example/shopping/
+├── _core/        공통: 설정, 예외 처리, 인터셉터(로그인·판매자·관리자), 유틸
+├── cart/         장바구니          ├── order/      주문
+├── cartItem/     장바구니 상품     ├── orderItem/  주문 상품 (환불·구매 확정 단위)
+├── payment/      결제·환불, 결제사 연동(PaymentGateway: 토스·모의)
+├── product/      상품              ├── category/   카테고리 (2단계)
+├── review/       리뷰              ├── chat/       1:1 상담 (WebSocket)
+└── users/        회원·입점사·관리자, 카카오 로그인, 이메일 인증
 ```
