@@ -1,5 +1,6 @@
 package org.example.shopping.category;
 
+import jakarta.validation.Valid;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import org.example.shopping._core.errors.exception.Exception403;
@@ -27,7 +28,7 @@ public class CategoryController {
     }
 
     @PostMapping(value = "/admin/categories", params = "parentId") // 상위 분류를 고르면 하위 분류
-    public String childSave(CategoryRequest.SaveChildDTO childDTO, HttpSession session,
+    public String childSave(@Valid CategoryRequest.SaveChildDTO childDTO, HttpSession session,
                             @RequestParam("imageUrl") MultipartFile imageUrl) {
         validateAdmin(session);
         categoryService.childSave(childDTO, imageUrl);
@@ -35,7 +36,7 @@ public class CategoryController {
     }
 
     @PostMapping(value = "/admin/categories", params = "!parentId") // 상위 분류가 없으면 최상위 분류
-    public String parentSave(CategoryRequest.SaveParentDTO parentDTO, HttpSession session,
+    public String parentSave(@Valid CategoryRequest.SaveParentDTO parentDTO, HttpSession session,
                              @RequestParam("imageUrl") MultipartFile imageUrl) {
         validateAdmin(session);
         categoryService.parentSave(parentDTO, imageUrl);
@@ -72,7 +73,7 @@ public class CategoryController {
 
     @PutMapping("/admin/categories/{id}")
     public String edit(@PathVariable Long id,
-                       CategoryRequest.UpdateDTO dto,
+                       @Valid CategoryRequest.UpdateDTO dto,
                        HttpSession session) {
         validateAdmin(session);
         categoryService.updateById(id, dto);

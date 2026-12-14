@@ -29,7 +29,11 @@ public class MailConfig {
         props.put("mail.transport.protocol", "smtp");
         props.put("mail.smtp.auth","true");
         props.put("mail.smtp.starttls.enable","true");
-        props.put("mail.debug", "true");
+        // mail.debug 는 켜지 않는다: 메일 본문이 로그에 찍혀 가입 인증번호가 그대로 남는다
+        // 기본값은 무한 대기라, 메일 서버가 응답하지 않으면 요청이 끝나지 않는다
+        props.put("mail.smtp.connectiontimeout", "5000");
+        props.put("mail.smtp.timeout", "5000");
+        props.put("mail.smtp.writetimeout", "5000");
 
         return mailSender;
     }

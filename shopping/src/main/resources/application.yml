@@ -20,3 +20,18 @@ logging:
   level:
     root: info
     org.example.shopping: debug
+
+# /health: 앱과 DB 연결 상태. 부분별 UP/DOWN 만 보이고 주소·버전 같은 자세한 정보는 숨긴다
+management:
+  endpoints:
+    web:
+      base-path: /
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-components: always
+  health:
+    # 메일 서버가 잠깐 안 돼도 쇼핑몰은 쓸 수 있으므로 서버가 죽은 것으로 보지 않는다
+    mail:
+      enabled: false

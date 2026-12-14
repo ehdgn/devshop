@@ -133,7 +133,7 @@
                 return true;
             }
             const errorData = await response.json().catch(() => ({}));
-            alert(errorData.message || "오류가 발생하였습니다.");
+            alert(errorData.error?.message || "오류가 발생하였습니다.");
             return false;
         {{/sessionUser}}
         {{^sessionUser}}

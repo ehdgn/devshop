@@ -2,6 +2,7 @@ package org.example.shopping.product;
 
 import org.example.shopping.product.productEnum.ProductStatus;
 import org.example.shopping.users.enums.OwnerStatus;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -25,8 +26,15 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
             "p.minusQuantity = p.minusQuantity - :quantity WHERE p.id = :id")
     int increaseStock(@Param("id") Long id, @Param("quantity") int quantity);
 
+    // 판매자의 재고 수정: 바뀐 만큼만 더하고 뺀다. 재고보다 많이 줄이려 하면 0행
+    // 뒤이어 다시 읽는 상품이 최신 재고를 갖도록 영속성 컨텍스트를 비운다
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("UPDATE Product p SET p.stockQuantity = p.stockQuantity + :delta " +
+            "WHERE p.id = :id AND p.stockQuantity + :delta >= 0")
+    int adjustStock(@Param("id") Long id, @Param("delta") int delta);
 
-    @Query("SELECT p FROM Product p JOIN FETCH p.owner o WHERE o.id = :id ORDER BY p.createdAt DESC")
+
+    @Query("SELECT p FROM Product p JOIN FETCH p.owner o LEFT JOIN FETCH p.category WHERE o.id = :id ORDER BY p.createdAt DESC")
     List<Product> findAllWithUser(@Param("id") Long ownerId);
 
 
@@ -71,9 +79,10 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     List<Object[]> countGroupByOwner();
 
     // 입점사는 상품이 여러 개라 목록으로 받는다 (Optional 이면 2개 이상일 때 오류)
+    @EntityGraph(attributePaths = {"category", "owner"})
     List<Product> findByOwnerId(Long ownerId);
 
-    @Query("SELECT p FROM Product p JOIN FETCH p.owner WHERE p.status = :status AND p.owner.id = :id")
+    @Query("SELECT p FROM Product p JOIN FETCH p.owner LEFT JOIN FETCH p.category WHERE p.status = :status AND p.owner.id = :id")
     List<Product> findByStatusWithUser(@Param("status") ProductStatus status, @Param("id") Long ownerId);
 
 
@@ -92,7 +101,7 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     @Query("SELECT p FROM Product p " +
             "JOIN FETCH p.category " +
             "JOIN FETCH p.owner o " +
-            "JOIN FETCH o.user " +
+            "JOIN FETCH o.user u LEFT JOIN FETCH u.role " +
             "ORDER BY p.createdAt DESC")
     List<Product> findAllWithCategoryAndOwner();
 
@@ -102,7 +111,7 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     @Query("SELECT p FROM Product p " +
             "JOIN FETCH p.category " +
             "JOIN FETCH p.owner o " +
-            "JOIN FETCH o.user " +
+            "JOIN FETCH o.user u LEFT JOIN FETCH u.role " +
             "WHERE p.productName LIKE %:keyword% " +
             "ORDER BY p.createdAt DESC")
     List<Product> searchByProductNameWithCategoryAndOwner(@Param("keyword") String keyword);
@@ -113,7 +122,7 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     @Query("SELECT p FROM Product p " +
             "JOIN FETCH p.category " +
             "JOIN FETCH p.owner o " +
-            "JOIN FETCH o.user " +
+            "JOIN FETCH o.user u LEFT JOIN FETCH u.role " +
             "WHERE p.id = :id")
     Optional<Product> findByIdWithCategoryAndOwner(@Param("id") Long id);
 }

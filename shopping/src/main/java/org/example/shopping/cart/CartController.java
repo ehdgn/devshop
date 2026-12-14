@@ -1,6 +1,7 @@
 package org.example.shopping.cart;
 
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.validation.Valid;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import org.example.shopping._core.interceptor.SessionInterceptor;
@@ -88,7 +89,7 @@ public class CartController {
     @ResponseBody
     public CartResponse.ToggleAllChecksDTO toggleAllChecks(
             HttpSession session,
-            @RequestBody CartRequest.ToggleAllChecksDTO reqDTO
+            @Valid @RequestBody CartRequest.ToggleAllChecksDTO reqDTO
     ) {
         User sessionUser = (User) session.getAttribute("sessionUser");
 
@@ -100,7 +101,7 @@ public class CartController {
     @PatchMapping("/cart/items/{cartItemId}/quantity")
     @ResponseBody
     public CartResponse.CartUpdateDTO updateOption(@PathVariable Long cartItemId,
-                               @RequestBody CartRequest.UpdateOptionDTO updateOptionDTO,
+                               @Valid @RequestBody CartRequest.UpdateOptionDTO updateOptionDTO,
                                HttpSession session) {
         User sessionUser = (User) session.getAttribute("sessionUser");
 

@@ -24,6 +24,7 @@ import org.example.shopping.payment.service.gateway.PaymentResult;
 import org.example.shopping.product.Product;
 import org.example.shopping.product.ProductRepository;
 import org.example.shopping.users.User;
+import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -58,6 +59,7 @@ class PaymentServiceTest {
     @Mock PaymentGateway gateway;
     @Mock OrderService orderService;
     @Mock TransactionTemplate tx;
+    @Mock EntityManager entityManager;
     @InjectMocks PaymentService paymentService;
 
     User owner = User.builder().id(1L).username("buyer").build();
@@ -119,6 +121,11 @@ class PaymentServiceTest {
         when(orderItemRepository.findById(10L)).thenReturn(Optional.of(item));
         when(gatewayResolver.resolve(PaymentMethod.TOSS_PAY)).thenReturn(gateway);
         when(gateway.refund(any())).thenReturn(PaymentResult.ok("pk"));
+        when(orderItemRepository.changeFromPaid(10L, OrderItemStatus.REFUNDING)).thenReturn(1);
+        when(refundRepository.save(any())).thenAnswer(inv -> {
+            when(refundRepository.findById(any())).thenReturn(Optional.of(inv.getArgument(0)));
+            return inv.getArgument(0);
+        });
 
         paymentService.refund(10L, 1L, new PaymentRequest.RefundDTO());
 
@@ -160,6 +167,19 @@ class PaymentServiceTest {
 
         assertThrows(Exception400.class, () -> paymentService.approvePayment(owner, 7L, dto));
         verify(gatewayResolver, never()).resolve(any());
+    }
+
+    // 승인 주소에 method=MOCK 을 넣으면 모의 결제를 꺼 둔 환경에서도 돈 없이 주문됐고, 값을 빼면 확보한 재고가 돌아오지 않았다
+    @Test
+    void 승인_주소로는_토스_결제만_받고_재고를_건드리지_않는다() {
+        for (PaymentMethod method : new PaymentMethod[]{PaymentMethod.MOCK, null}) {
+            PaymentRequest.CreateDTO dto = new PaymentRequest.CreateDTO();
+            dto.setMethod(method);
+            dto.setAmount(20_000L);
+
+            assertThrows(Exception400.class, () -> paymentService.approvePayment(owner, 7L, dto));
+        }
+        verifyNoInteractions(productRepository, gatewayResolver, orderService);
     }
 
     @Test
@@ -222,6 +242,20 @@ class PaymentServiceTest {
         verify(productRepository).increaseStock(5L, 2);
         verify(orderService, never()).createOrder(any());
         verify(gateway, never()).refund(any());
+    }
+
+    @Test
+    void 승인_응답을_못_받으면_빠져나갔을_수_있는_돈을_취소한다() {
+        PaymentRequest.CreateDTO dto = approvable();
+        PaymentResult unknown = PaymentResult.fail("TOSS_ERROR", "timeout");
+        unknown.setUnknown(true);
+        when(gateway.approve(dto)).thenReturn(unknown);
+        when(gateway.refund(any())).thenReturn(PaymentResult.ok("pk"));
+
+        assertThrows(Exception500.class, () -> paymentService.approvePayment(owner, 7L, dto));
+        verify(gateway).refund(any());
+        verify(productRepository).increaseStock(5L, 2);
+        verify(orderService, never()).createOrder(any());
     }
 
     @Test

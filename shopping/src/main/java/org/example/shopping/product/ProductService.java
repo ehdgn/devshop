@@ -64,8 +64,6 @@ public class ProductService {
     @Transactional
     public void save(ProductRequest.SaveDTO dto, Long userId, MultipartFile thumbnail) {
 
-        dto.validate();
-
         Category category = categoryRepository.findById(dto.getCategoryId())
                 .orElseThrow(() -> new Exception404("카테고리를 찾을 수 없습니다"));
 
@@ -86,7 +84,7 @@ public class ProductService {
                     log.info("파일 저장 완료: {}", savedFileName);
                 }
             } catch (Exception e) {
-                log.error("파일 저장 실패: {}", e.getMessage());
+                log.error("파일 저장 실패", e);
                 throw new Exception500("썸네일 저장 실패");
             }
         }
@@ -127,7 +125,7 @@ public class ProductService {
                     log.info("새 썸네일 저장 완료: {}", savedFileName);
                 }
             } catch (Exception e) {
-                log.error("썸네일 저장 실패: {}", e.getMessage());
+                log.error("썸네일 저장 실패", e);
                 throw new Exception500("썸네일 저장 실패");
             }
         } else {
@@ -147,6 +145,11 @@ public class ProductService {
             log.info("기존 상품 코드 유지: {}", product.getProductCode());
         }
 
+        // 바뀐 게 없어도(0) 실행한다: 행을 잠가, 아래에서 상품을 저장할 때 동시에 일어난 재고 차감을 덮어쓰지 않는다
+        if (productRepository.adjustStock(id, dto.getStockQuantity() - dto.getOriginalStock()) == 0) {
+            throw new Exception400("그사이 상품이 팔려 재고를 그만큼 줄일 수 없어요. 수정 화면을 다시 열어 주세요.");
+        }
+        product = getOwnedProduct(id, userId);
         product.update(dto, category);
 
         log.info("수정 후 상품명: {}", product.getProductName());

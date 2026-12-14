@@ -41,7 +41,7 @@ public class ChatResponse {
 
         public ChatRoomListDTO(org.example.shopping.chatRoom.ChatRoom chatRoom) {
             this.chatRoomId = chatRoom.getId();
-            this.userId = chatRoom.getUserId();
+            this.userId = chatRoom.getUser().getId();
         }
     }
 }

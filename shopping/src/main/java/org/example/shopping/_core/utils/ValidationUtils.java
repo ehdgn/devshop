@@ -16,9 +16,6 @@ public class ValidationUtils{
             String message = bindingResult.getFieldErrors().get(0).getDefaultMessage();
             String field = bindingResult.getFieldErrors().get(0).getField();
 
-            System.out.println("검증 실패 필드: " + field);
-            System.out.println("검증 실패 메시지: " + message);
-
             log.debug("검증 실패: {} \n 메시지: {}", field, message);
 
             throw new Exception400(message);

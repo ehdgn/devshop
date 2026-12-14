@@ -16,6 +16,7 @@ import org.example.shopping.payment.PaymentRepository;
 import org.example.shopping.users.user.UserRepository;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -56,7 +57,7 @@ public class MailService {
             session.removeAttribute("tries_" + email);
 
         } catch (Exception e) {
-            log.error("메일 발생 오류: {}", e.getMessage());
+            log.error("인증 메일 발송 실패", e);
             throw new Exception500("서버 문제입니다.");
         }
     }
@@ -95,7 +96,9 @@ public class MailService {
         }
     }
 
+    // 결제 응답이 메일 서버를 기다리지 않도록 별도 스레드에서 보낸다.
     // 결제 트랜잭션이 끝난 뒤(afterCommit) 불리므로 주문을 읽을 새 트랜잭션을 따로 연다
+    @Async("mailExecutor")
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = true)
     public void sendPayInfo(User user,Long orderId) {
         Order order = orderRepository.findById(orderId).orElseThrow(() -> new Exception404("없음"));

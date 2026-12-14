@@ -44,7 +44,7 @@
     // 뒤로가기로 메모리에서 되살아난 페이지(bfcache)는 예전 상태라 새로 불러온다
     window.addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
 
-    const STATUS_LABEL = {PAID: '결제 완료', CONFIRMED: '구매 확정', REFUNDED: '환불 완료'};
+    const STATUS_LABEL = {PAID: '결제 완료', CONFIRMED: '구매 확정', REFUNDING: '환불 처리 중', REFUNDED: '환불 완료'};
 
     // 상태에 따라 보여 줄 버튼: 결제 완료 → 확정·반품, 구매 확정 → 리뷰, 환불 → 없음
     function renderStatus(item, status) {
@@ -65,7 +65,7 @@
         });
         if (response.ok) return true;
         const errorData = await response.json().catch(() => ({}));
-        alert(errorData.message || "처리하지 못했습니다. 잠시 후 다시 시도해주세요.");
+        alert(errorData.error?.message || "처리하지 못했습니다. 잠시 후 다시 시도해주세요.");
         return false;
     }
 

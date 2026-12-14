@@ -27,13 +27,13 @@ class ChatRoomGuardTest {
 
     @Test
     void 방_주인은_접근할_수_있다() {
-        when(chatRoomRepository.findById(7L)).thenReturn(Optional.of(ChatRoom.builder().userId(2L).build()));
+        when(chatRoomRepository.findById(7L)).thenReturn(Optional.of(ChatRoom.builder().user(User.builder().id(2L).build()).build()));
         assertTrue(guard.canAccess(user(2L, false), 7L));
     }
 
     @Test
     void 다른_입점사는_접근할_수_없다() {
-        when(chatRoomRepository.findById(7L)).thenReturn(Optional.of(ChatRoom.builder().userId(2L).build()));
+        when(chatRoomRepository.findById(7L)).thenReturn(Optional.of(ChatRoom.builder().user(User.builder().id(2L).build()).build()));
         assertFalse(guard.canAccess(user(4L, false), 7L));
     }
 

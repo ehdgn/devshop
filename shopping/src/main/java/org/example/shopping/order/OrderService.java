@@ -52,7 +52,7 @@ public class OrderService {
         if (orderId == null) {
             throw new Exception400("주문 번호가 없습니다.");
         }
-        Order order = orderRepository.findById(orderId)
+        Order order = orderRepository.findDetailById(orderId)
                 .orElseThrow(() -> new Exception404("주문을 찾을 수 없습니다."));
         if (!order.getUser().getId().equals(userId)) {
             throw new Exception403("본인의 주문만 볼 수 있습니다.");
