@@ -1,6 +1,7 @@
 package org.example.shopping._core.config;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.example.shopping.chatRoom.ChatRoomGuard;
 import org.example.shopping.users.User;
 import org.springframework.beans.factory.annotation.Value;
@@ -20,6 +21,7 @@ import org.springframework.web.socket.server.support.HttpSessionHandshakeInterce
 
 import java.util.Map;
 
+@Slf4j
 @Configuration
 @EnableWebSocketMessageBroker
 @RequiredArgsConstructor
@@ -72,6 +74,7 @@ public class WebsocketConfig implements WebSocketMessageBrokerConfigurer {
         try {
             return Long.valueOf(destination.substring(CHAT_TOPIC.length()));
         } catch (NumberFormatException e) {
+            log.warn("채팅방 번호가 아닌 구독 주소: {}", destination);
             return null;
         }
     }

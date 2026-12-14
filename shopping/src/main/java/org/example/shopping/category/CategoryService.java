@@ -26,7 +26,7 @@ public class CategoryService {
      * 카테고리 전체 조회 (부모 카테고리 포함)
      */
     public List<CategoryResponse.ListDTO> findAll() {
-        List<Category> categories = categoryRepository.findAll();
+        List<Category> categories = categoryRepository.findAllWithParent();
 
         return categories.stream()
                 .map(CategoryResponse.ListDTO::new)
@@ -92,7 +92,7 @@ public class CategoryService {
                     log.info("파일 저장 완료: {}", savedFileName);
                 }
             } catch (Exception e) {
-                log.error("파일 저장 실패: {}", e.getMessage());
+                log.error("파일 저장 실패", e);
                 throw new Exception500("썸네일 저장 실패");
             }
         }
@@ -123,7 +123,7 @@ public class CategoryService {
                     log.info("파일 저장 완료: {}", savedFileName);
                 }
             } catch (Exception e) {
-                log.error("파일 저장 실패: {}", e.getMessage());
+                log.error("파일 저장 실패", e);
                 throw new Exception500("썸네일 저장 실패");
             }
         }

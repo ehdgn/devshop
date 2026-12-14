@@ -12,6 +12,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClientResponseException;
 import org.springframework.web.client.RestTemplate;
 
+import java.net.ConnectException;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import java.util.Map;
@@ -49,8 +50,8 @@ public class TossPayGateway implements PaymentGateway {
             );
 
             HttpEntity<Map<String, Object>> entity = new HttpEntity<>(body, headers);
-            String response = restTemplate.postForObject(url, entity, String.class);
-            log.info("[TossPay] confirm response={}", response);
+            restTemplate.postForObject(url, entity, String.class);
+            log.info("[TossPay] 승인 완료 orderId={}", createDTO.getOrderId()); // 응답 원문에는 결제 정보가 있어 남기지 않는다
 
             return PaymentResult.ok(createDTO.getPaymentKey());
 
@@ -69,11 +70,14 @@ public class TossPayGateway implements PaymentGateway {
                 if (body != null && body.get("message") != null) {
                     return PaymentResult.fail(String.valueOf(body.get("code")), String.valueOf(body.get("message")));
                 }
-            } catch (Exception ignored) {
-                // 응답이 JSON 이 아니면 아래 기본 문구
+            } catch (Exception parseError) {
+                log.warn("[TossPay] 오류 응답이 JSON 이 아니라 기본 문구를 쓴다", parseError);
             }
         }
-        return PaymentResult.fail(defaultCode, "결제사와 통신하지 못했어요. 잠시 후 다시 시도해 주세요.");
+        PaymentResult result = PaymentResult.fail(defaultCode, "결제사와 통신하지 못했어요. 잠시 후 다시 시도해 주세요.");
+        // 연결조차 안 된 경우만 확실한 실패다
+        result.setUnknown(!(e.getCause() instanceof ConnectException));
+        return result;
     }
 
     @Override
@@ -95,8 +99,8 @@ public class TossPayGateway implements PaymentGateway {
             );
 
             HttpEntity<Map<String, Object>> entity = new HttpEntity<>(body, headers);
-            String response = restTemplate.postForObject(url, entity, String.class);
-            log.info("[TossPay] refund response={}", response);
+            restTemplate.postForObject(url, entity, String.class);
+            log.info("[TossPay] 취소 완료 amount={}", refundDTO.getAmount());
 
             return PaymentResult.ok(refundDTO.getPaymentKey());
 

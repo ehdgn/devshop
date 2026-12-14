@@ -55,6 +55,7 @@ public class ReviewService {
             try {
                 reviewImageFileName = FileUtil.saveFile(saveDTO.getReviewImage());
             } catch (java.io.IOException e) {
+                log.error("리뷰 이미지 저장 실패 productId={}", productId, e);
                 throw new Exception500("이미지 저장에 실패했습니다.");
             }
         }
@@ -112,11 +113,12 @@ public class ReviewService {
         String oldImage = reviewEntity.getReviewImage();
         MultipartFile image = updateDTO.getReviewImage();
         if (image != null && !image.isEmpty()) {
-            String savedFileName = null;
+            String savedFileName;
             try {
-                savedFileName = FileUtil.saveFile(image);
-            } catch (Exception e) {
-                throw new Exception400("수정에 실패하였습니다.");
+                savedFileName = FileUtil.saveFile(image); // 이미지가 아니면 400 예외가 그대로 나간다
+            } catch (java.io.IOException e) {
+                log.error("리뷰 이미지 저장 실패 reviewId={}", reviewId, e);
+                throw new Exception500("이미지 저장에 실패했습니다.");
             }
             updateDTO.setProfileImageFilename(savedFileName);
         }
@@ -153,7 +155,7 @@ public class ReviewService {
         try {
             FileUtil.deleteFile(filename);
         } catch (Exception e) {
-            log.warn("리뷰 이미지 파일 삭제 실패: {}", filename, e);
+            log.error("리뷰 이미지 파일 삭제 실패: {}", filename, e);
         }
     }
 

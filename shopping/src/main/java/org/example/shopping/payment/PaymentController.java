@@ -2,19 +2,23 @@ package org.example.shopping.payment;
 
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.example.shopping._core.errors.exception.Exception400;
+import org.example.shopping._core.errors.exception.Exception403;
+import org.example.shopping._core.errors.exception.Exception404;
+import org.example.shopping._core.errors.exception.Exception500;
 import org.example.shopping.payment.dto.PaymentRequest;
 import org.example.shopping.payment.dto.PaymentResponse;
 import org.example.shopping.payment.service.PaymentService;
 import org.example.shopping.users.User;
 import org.springframework.core.env.Environment;
-import org.example.shopping.payment.paymentEnum.RefundStatus;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
+@Slf4j
 @RequiredArgsConstructor
 @Controller
 public class PaymentController {
@@ -72,8 +76,14 @@ public class PaymentController {
             model.addAttribute("items", result.getItems());
             return "payment/payment-success";
 
-        } catch (Exception e) {
+        } catch (Exception400 | Exception403 | Exception404 | Exception500 e) {
+            log.warn("[결제] 승인 거절 cartId={} 사유={}", cartId, e.getMessage());
             model.addAttribute("message", e.getMessage());
+            return "payment/payment-fail";
+        } catch (RuntimeException e) {
+            // 예상하지 못한 예외의 문구에는 SQL 같은 내부 정보가 있을 수 있어 화면에 내보내지 않는다
+            log.error("[결제] 승인 처리 중 오류 cartId={}", cartId, e);
+            model.addAttribute("message", "결제를 처리하지 못했어요. 잠시 후 다시 시도해 주세요.");
             return "payment/payment-fail";
         }
     }
@@ -96,12 +106,7 @@ public class PaymentController {
                                                                   HttpSession session,
                                                                   @RequestBody PaymentRequest.RefundDTO req) {
         User sessionUser = (User) session.getAttribute("sessionUser");
-        PaymentResponse.SingleRefundDTO response = paymentService.refund(orderItemId, sessionUser.getId(), req);
-        // PG 환불 실패는 기록은 남기되 화면에는 실패로 알려야 한다
-        if (response.getStatus() == RefundStatus.FAILED) {
-            return ResponseEntity.status(HttpStatus.BAD_GATEWAY).body(response);
-        }
-        return ResponseEntity.ok().body(response);
+        return ResponseEntity.ok().body(paymentService.refund(orderItemId, sessionUser.getId(), req));
     }
 
     @PutMapping("/order-items/{id}/confirmation")

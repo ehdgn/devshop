@@ -1,5 +1,6 @@
 package org.example.shopping.chat;
 
+import org.example.shopping.chatRoom.ChatRoom;
 import jakarta.persistence.*;
 import lombok.Builder;
 import lombok.Getter;
@@ -16,8 +17,9 @@ public class Chat {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false)
-    private Long chatRoomId;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "chat_room_id", nullable = false)
+    private ChatRoom chatRoom;
 
     @Enumerated(EnumType.STRING)
     private SenderRole sender;
@@ -28,9 +30,9 @@ public class Chat {
     private LocalDateTime createdAt;
 
     @Builder
-    public Chat(Long id, Long chatRoomId, SenderRole sender, String message, LocalDateTime createdAt) {
+    public Chat(Long id, ChatRoom chatRoom, SenderRole sender, String message, LocalDateTime createdAt) {
         this.id = id;
-        this.chatRoomId = chatRoomId;
+        this.chatRoom = chatRoom;
         this.sender = sender;
         this.message = message;
         this.createdAt = createdAt;

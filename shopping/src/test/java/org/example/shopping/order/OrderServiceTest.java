@@ -22,7 +22,7 @@ class OrderServiceTest {
     @Test
     void 남의_주문_상세는_볼_수_없다() {
         Order order = Order.builder().id(5L).user(User.builder().id(1L).build()).build();
-        when(orderRepository.findById(5L)).thenReturn(Optional.of(order));
+        when(orderRepository.findDetailById(5L)).thenReturn(Optional.of(order));
 
         assertThrows(Exception403.class, () -> orderService.orderDetail(5L, 2L));
     }

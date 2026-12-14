@@ -62,6 +62,7 @@ public class OrderResponse {
             this.statusDisplay = switch (item.getStatus()) {
                 case PAID -> "구매완료";
                 case CONFIRMED -> "구매확정";
+                case REFUNDING -> "환불 처리 중";
                 case REFUNDED -> "환불";
             };
             this.productId = item.getProduct().getId();

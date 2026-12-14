@@ -71,11 +71,9 @@ public class Product {
 
     // 상품 수정
     public void update(ProductRequest.UpdateDTO dto, Category category) {
-        dto.validate();
-
         this.productName = dto.getProductName();
         this.price = dto.getPrice();
-        this.stockQuantity = dto.getStockQuantity();
+        // 재고는 여기서 바꾸지 않는다 (ProductRepository.adjustStock)
         this.description = HtmlSanitizer.clean(dto.getDescription());
         this.category = category;
         this.status = dto.getStatus();

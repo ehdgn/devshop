@@ -1,11 +1,14 @@
 package org.example.shopping.payment.service;
 
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.LockModeType;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.example.shopping._core.errors.exception.Exception400;
 import org.example.shopping._core.errors.exception.Exception403;
 import org.example.shopping._core.errors.exception.Exception404;
 import org.example.shopping._core.errors.exception.Exception500;
+import org.example.shopping._core.errors.exception.Exception502;
 import org.example.shopping.cart.Cart;
 import org.example.shopping.cart.CartRepository;
 import org.example.shopping.cartItem.CartItem;
@@ -21,8 +24,6 @@ import org.example.shopping.payment.PaymentRefundRepository;
 import org.example.shopping.payment.PaymentRepository;
 import org.example.shopping.payment.dto.PaymentRequest;
 import org.example.shopping.payment.dto.PaymentResponse;
-import org.example.shopping.payment.error.BusinessException;
-import org.example.shopping.payment.error.ErrorCode;
 import org.example.shopping.payment.log.History;
 import org.example.shopping.payment.log.HistoryRepository;
 import org.example.shopping.payment.paymentEnum.PaymentMethod;
@@ -62,6 +63,7 @@ public class PaymentService {
     private final ProductRepository productRepository;
     private final MailService mailService;
     private final TransactionTemplate tx;
+    private final EntityManager entityManager;
 
     // 모의 결제는 돈 없이 주문이 완료되므로 설정으로 켠 환경(local, dev)에서만 받는다
     @Value("${payment.mock-enabled:false}")
@@ -139,7 +141,7 @@ public class PaymentService {
     @Transactional
     public void createPayment(PaymentRequest.CreateDTO createDTO, User user, Long cartId) {
         if (createDTO.getMethod() != PaymentMethod.MOCK) {
-            throw new BusinessException(ErrorCode.INVALID_INPUT, "TossPay는 approvePayment 메서드를 사용하세요");
+            throw new Exception400("지원하지 않는 결제 방식입니다.");
         }
         if (!mockEnabled) {
             throw new Exception403("모의 결제를 사용할 수 없습니다.");
@@ -153,6 +155,10 @@ public class PaymentService {
     // 같은 클래스 안의 @Transactional 메서드 호출은 프록시를 거치지 않아 적용되지 않으므로 TransactionTemplate 으로 구간을 나눈다.
     @Transactional(propagation = Propagation.NOT_SUPPORTED)
     public PaymentResponse.PaymentResultDTO approvePayment(User sessionUser, Long cartId, PaymentRequest.CreateDTO createDTO) {
+        // 결제 방식도 브라우저가 보낸 값이다: MOCK 을 받으면 모의 결제를 꺼 둔 환경에서도 돈 없이 주문이 완료된다
+        if (createDTO.getMethod() != PaymentMethod.TOSS_PAY) {
+            throw new Exception400("지원하지 않는 결제 방식입니다.");
+        }
         // 1) 검증과 재고 확보만 짧게 커밋한다. 재고 확보를 승인보다 먼저 하는 건 승인 후 재고가 없으면 돈만 빠져나가기 때문
         //    (상품 여러 개 중 하나라도 부족하면 이 트랜잭션이 롤백돼 앞서 뺀 재고도 돌아온다)
         List<CartItem> checkItem = tx.execute(status -> {
@@ -168,6 +174,11 @@ public class PaymentService {
         // 2) 승인 (트랜잭션 밖): 실패하면 확보한 재고를 되돌린다
         PaymentGateway gateway = gatewayResolver.resolve(createDTO.getMethod());
         PaymentResult paymentResult = gateway.approve(createDTO);
+        if (paymentResult.isUnknown()) {
+            // 응답만 못 받았을 뿐 돈은 빠져나갔을 수 있어 취소까지 요청한다
+            log.error("[결제] 승인 결과를 알 수 없음 paymentKey={}", createDTO.getPaymentKey());
+            throw compensate(gateway, createDTO, checkItem);
+        }
         if (!paymentResult.isSuccess()) {
             restoreStock(checkItem);
             throw new Exception400("결제 승인에 실패했습니다: " + paymentResult.getFailureMessage());
@@ -249,7 +260,12 @@ public class PaymentService {
         TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
             @Override
             public void afterCommit() {
-                mailService.sendPayInfo(buyer, orderId);
+                // 여기서 난 예외는 호출한 쪽까지 올라가, 이미 저장된 주문의 결제를 자동 취소시킨다
+                try {
+                    mailService.sendPayInfo(buyer, orderId);
+                } catch (RuntimeException e) {
+                    log.error("결제 안내 메일 요청 실패 orderId={}", orderId, e);
+                }
             }
         });
         return order;
@@ -257,63 +273,92 @@ public class PaymentService {
 
     // ===================== 환불 / 구매확정 (주문상품 단위) =====================
 
-    @Transactional
+    // 승인과 같은 이유로 결제사 호출(HTTP)은 트랜잭션 밖에서 한다.
+    // 먼저 REFUNDING 으로 바꿔 커밋해 두어, 결제사를 기다리는 동안 같은 상품이 또 환불되거나 구매확정되지 않게 한다
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
     public PaymentResponse.SingleRefundDTO refund(Long orderItemId, Long userId, PaymentRequest.RefundDTO req) {
-        OrderItem item = getOwnedPaidItem(orderItemId, userId);
-        Payment payment = item.getOrder().getPayment();
         String reason = (req.getReason() != null) ? req.getReason() : "고객요청";
 
-        // 상품 1개만 부분취소: 금액은 주문 당시 이 상품의 금액
+        // 1) 환불 중으로 표시하고 요청 기록을 남긴다
+        PaymentRefund requested = tx.execute(status -> {
+            OrderItem item = claimPaidItem(orderItemId, userId, OrderItemStatus.REFUNDING);
+            Payment payment = item.getOrder().getPayment();
+            return refundRepository.save(PaymentRefund.builder()
+                    .user(payment.getUser())
+                    .payment(payment)
+                    .orderItem(item)
+                    .amount(item.getAmount())
+                    .reason(reason)
+                    .status(RefundStatus.REQUESTED)
+                    .requestedAt(LocalDateTime.now())
+                    .build());
+        });
+
+        // 2) 결제사 취소 (트랜잭션 밖). 상품 1개만 부분취소: 금액은 주문 당시 이 상품의 금액
         PaymentRequest.RefundDTO refundDTO = new PaymentRequest.RefundDTO();
-        refundDTO.setPaymentKey(payment.getPaymentKey());
-        refundDTO.setAmount(item.getAmount());
+        refundDTO.setPaymentKey(requested.getPayment().getPaymentKey());
+        refundDTO.setAmount(requested.getAmount());
         refundDTO.setReason(reason);
+        PaymentResult result = gatewayResolver.resolve(requested.getPayment().getMethod()).refund(refundDTO);
 
-        PaymentGateway gateway = gatewayResolver.resolve(payment.getMethod());
-        PaymentResult result = gateway.refund(refundDTO);
+        if (result.isUnknown()) {
+            // shortcut: 이미 환불됐을 수 있어 REFUNDING 으로 남긴다. 운영한다면 결제사 조회로 맞춰 보는 작업(대사)이 필요하다
+            log.error("[환불] 결과를 알 수 없음 refundId={}", requested.getId());
+            throw new Exception502("환불 결과를 확인하지 못했어요. 고객센터로 문의해 주세요.");
+        }
 
-        PaymentRefund refund = PaymentRefund.builder()
-                .user(payment.getUser())
-                .payment(payment)
-                .orderItem(item)
-                .amount(item.getAmount())
-                .reason(reason)
-                .status(RefundStatus.REQUESTED)
-                .requestedAt(LocalDateTime.now())
-                .build();
+        // 3) 결과 저장
+        PaymentResponse.SingleRefundDTO response;
+        try {
+            response = tx.execute(status -> finishRefund(requested.getId(), result));
+        } catch (RuntimeException e) {
+            // shortcut: 상품은 REFUNDING 으로 남아 두 번 환불되지는 않는다. 운영한다면 결제사 조회로 맞춰 보는 작업(대사)이 필요하다
+            log.error("[환불] 결과 저장 실패 refundId={} 결제사 취소 성공={}", requested.getId(), result.isSuccess(), e);
+            throw new Exception500("환불 결과를 저장하지 못했어요. 고객센터로 문의해 주세요.");
+        }
+        if (!result.isSuccess()) {
+            throw new Exception502("환불하지 못했어요: " + result.getFailureMessage());
+        }
+        return response;
+    }
 
+    private PaymentResponse.SingleRefundDTO finishRefund(Long refundId, PaymentResult result) {
+        PaymentRefund refund = refundRepository.findById(refundId).orElseThrow();
+        OrderItem item = refund.getOrderItem();
         if (result.isSuccess()) {
+            Payment payment = refund.getPayment();
+            // 같은 결제의 다른 상품이 동시에 환불되면 누적 환불액을 서로 덮어쓰므로, 잠그고 최신 값을 다시 읽는다
+            entityManager.refresh(payment, LockModeType.PESSIMISTIC_WRITE);
+            payment.refund(refund.getAmount());
             refund.refundCompleted();
-            payment.refund(item.getAmount());
             item.refund();
             productRepository.increaseStock(item.getProduct().getId(), item.getQuantity());
-            recordStatus(item, reason);
+            recordStatus(item, refund.getReason());
         } else {
             refund.refundFailed(result.getFailureCode(), result.getFailureMessage());
+            item.refundRejected();
         }
-        refundRepository.save(refund);
-
         return new PaymentResponse.SingleRefundDTO(refund);
     }
 
     @Transactional
     public void confirmPurchase(Long orderItemId, Long userId) {
-        OrderItem item = getOwnedPaidItem(orderItemId, userId);
+        OrderItem item = claimPaidItem(orderItemId, userId, OrderItemStatus.CONFIRMED);
         item.confirm();
         recordStatus(item, null);
     }
 
     // 본인 주문이고, 아직 환불·구매확정 전(PAID)일 때만 상태를 바꿀 수 있다
-    private OrderItem getOwnedPaidItem(Long orderItemId, Long userId) {
+    private OrderItem claimPaidItem(Long orderItemId, Long userId, OrderItemStatus to) {
         OrderItem item = orderItemRepository.findById(orderItemId)
                 .orElseThrow(() -> new Exception404("주문 상품을 찾을 수 없습니다."));
         if (!item.isOrderedBy(userId)) {
             throw new Exception403("본인의 주문만 처리할 수 있습니다.");
         }
-        if (item.getStatus() != OrderItemStatus.PAID) {
+        if (orderItemRepository.changeFromPaid(orderItemId, to) == 0) {
             throw new Exception400("이미 처리된 주문 상품입니다.");
         }
-        return item;
+        return orderItemRepository.findById(orderItemId).orElseThrow();
     }
 
     private void recordStatus(OrderItem item, String reason) {

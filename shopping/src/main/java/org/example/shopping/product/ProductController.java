@@ -1,5 +1,6 @@
 package org.example.shopping.product;
 
+import jakarta.validation.Valid;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import org.example.shopping._core.errors.exception.Exception403;
@@ -77,7 +78,7 @@ public class ProductController {
 
     @PostMapping("/owner/products")
     public String save(
-            ProductRequest.SaveDTO dto,
+            @Valid ProductRequest.SaveDTO dto,
             @RequestParam("thumbnail") MultipartFile thumbnail,
             HttpSession session
     ) {
@@ -132,7 +133,7 @@ public class ProductController {
     @PutMapping("/owner/products/{id}")
     public String edit(
             @PathVariable Long id,
-            ProductRequest.UpdateDTO dto,
+            @Valid ProductRequest.UpdateDTO dto,
             @RequestParam(value = "thumbnail", required = false) MultipartFile thumbnail,
             HttpSession session,
             RedirectAttributes redirectAttributes

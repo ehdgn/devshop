@@ -102,7 +102,7 @@ async function callSendApi() {
             alert("인증번호가 메일로 전송되었어요. 메일을 확인해주세요.");
             document.querySelector("#code-box").style.display = "block";
         } else {
-            alert(result.message || "이메일 전송 실패");
+            alert(result.error?.message || "이메일 전송 실패");
         }
     } catch (e) {
         console.error("파싱 에러: ", e);
@@ -124,7 +124,8 @@ async function callVerifyApi() {
         let response = await fetch("/user/email/verification", {
             method: "POST",
             headers: {
-                "Content-Type": "application/json"
+                "Content-Type": "application/json",
+                "Accept": "application/json"
             },
             body: JSON.stringify({email: email, code: code})
         });
@@ -144,7 +145,7 @@ async function callVerifyApi() {
 
             document.querySelector("#code").readOnly = true;
         } else {
-            msgBox.textContent = "인증번호가 틀렸습니다."; msgBox.dataset.state = "bad";
+            msgBox.textContent = result.error?.message || "인증번호가 틀렸습니다."; msgBox.dataset.state = "bad";
             document.querySelector("#isEmailAuth").value = false;
 
             checkButton.disabled = false;

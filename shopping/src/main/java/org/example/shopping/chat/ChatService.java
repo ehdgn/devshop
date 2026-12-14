@@ -1,5 +1,6 @@
 package org.example.shopping.chat;
 
+import org.example.shopping.users.user.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.example.shopping._core.errors.exception.Exception404;
 import org.example.shopping.chatRoom.ChatRoom;
@@ -15,14 +16,15 @@ import java.util.List;
 public class ChatService {
     private final ChatRepository chatRepository;
     private final ChatRoomRepository chatRoomRepository;
+    private final UserRepository userRepository;
     private final SimpMessagingTemplate simpMessagingTemplate;
 
     private ChatRoom createChatRoom(Long userId) {
 
         Long ADMIN_ID = 1L;
         return ChatRoom.builder()
-                .userId(userId)
-                .adminId(ADMIN_ID)
+                .user(userRepository.getReferenceById(userId))
+                .admin(userRepository.getReferenceById(ADMIN_ID))
                 .build();
     }
 
@@ -48,7 +50,7 @@ public class ChatService {
     public void saveAndBroadcast(String message, Long chatRoomId, SenderRole sender) {
         Chat chat = Chat.builder()
                 .message(message)
-                .chatRoomId(chatRoomId)
+                .chatRoom(chatRoomRepository.getReferenceById(chatRoomId))
                 .sender(sender)
                 .build();
 

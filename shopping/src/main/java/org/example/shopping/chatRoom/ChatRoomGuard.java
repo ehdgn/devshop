@@ -18,7 +18,7 @@ public class ChatRoomGuard {
             return chatRoomRepository.existsById(chatRoomId);
         }
         return chatRoomRepository.findById(chatRoomId)
-                .map(room -> user.getId().equals(room.getUserId()))
+                .map(room -> user.getId().equals(room.getUser().getId()))
                 .orElse(false);
     }
 }

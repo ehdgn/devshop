@@ -58,6 +58,11 @@ public class OrderItem {
         this.confirmedAt = LocalDateTime.now();
     }
 
+    // 결제사가 환불을 거절하면 다시 환불·구매확정할 수 있게 되돌린다
+    public void refundRejected() {
+        this.status = OrderItemStatus.PAID;
+    }
+
     public void refund() {
         this.status = OrderItemStatus.REFUNDED;
         this.refundedAt = LocalDateTime.now();
