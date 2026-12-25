@@ -10,7 +10,7 @@
   <a href="https://github.com/ehdgn/devshop/actions/workflows/ci.yml"><img src="https://github.com/ehdgn/devshop/actions/workflows/ci.yml/badge.svg?branch=develop" alt="CI"></a>
 </p>
 
-> 6인 팀 프로젝트(2025.12 ~ 2026.01, 6주)로 만든 쇼핑몰을, 10개월 뒤 혼자 다시 열어 **전체 코드를 점검하고 보안·설계 문제를 고친 기록**입니다.
+> 4인 팀 프로젝트(2025.12 ~ 2026.01, 6주)로 만든 쇼핑몰을, 10개월 뒤 혼자 다시 열어 **전체 코드를 점검하고 보안·설계 문제를 고친 기록**입니다.
 > 팀 단계에서 저는 **장바구니·주문·채팅**을 맡았고, 개선 단계에서는 다른 팀원이 만든 영역을 포함해 전 영역을 점검했습니다.
 
 ![메인 화면](docs/images/01-home.png)
@@ -61,7 +61,7 @@ erDiagram
 | 서비스 | 회원(구매), 입점사(판매), 관리자(운영) 세 역할이 있는 입점형 쇼핑몰 |
 | 기술 | Java 17, Spring Boot 3.5, Spring Data JPA, Mustache(서버 렌더링), WebSocket + STOMP(1:1 상담), MySQL / H2, Toast UI 편집기 |
 | 외부 연동 | 토스페이먼츠(결제·부분 취소), 카카오 로그인, 도로명 주소 API, Gmail SMTP(이메일 인증) |
-| 팀 단계 | 6명, 6주 |
+| 팀 단계 | 4명, 6주 |
 | 개선 단계 | 혼자, PR 29개 ([#1](https://github.com/ehdgn/devshop/pull/1) ~ [#31](https://github.com/ehdgn/devshop/pull/31), 디자인 시안 2개는 닫음) |
 | 테스트·CI | 테스트 52개 (단위 테스트 32개 + DB·웹 통합 테스트 19개 + 앱 기동 테스트 1개), PR·푸시마다 GitHub Actions로 자동 실행 |
 
