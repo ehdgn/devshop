@@ -1,0 +1,9 @@
+{{! 빈 장바구니·주문 내역에서 바로 고를 수 있게 최근 상품 네 개를 보여 준다 }}
+<section class="arrivals">
+    <h2>새로 들어온 상품</h2>
+    <div class="tile-grid">
+        {{#newArrivals}}
+            {{> product/product-tile }}
+        {{/newArrivals}}
+    </div>
+</section>

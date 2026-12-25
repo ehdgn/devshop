@@ -2,6 +2,7 @@ package org.example.shopping.product;
 
 import org.example.shopping.product.productEnum.ProductStatus;
 import org.example.shopping.users.enums.OwnerStatus;
+import org.springframework.data.domain.Limit;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
@@ -87,9 +88,10 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
 
 
     // 손님에게 보이는 전체 상품: 승인된 입점사의 판매중 상품만 (정지·승인 대기 입점사 상품은 숨긴다)
+    // 등록 시각이 같으면 id 순: 개수를 제한해도 홈과 같은 상품이 나오게 순서를 고정한다
     @Query("SELECT p FROM Product p JOIN FETCH p.category JOIN FETCH p.owner o " +
-            "WHERE p.status = :status AND o.status = :ownerStatus ORDER BY p.createdAt DESC")
-    List<Product> findOnSale(@Param("status") ProductStatus status, @Param("ownerStatus") OwnerStatus ownerStatus);
+            "WHERE p.status = :status AND o.status = :ownerStatus ORDER BY p.createdAt DESC, p.id")
+    List<Product> findOnSale(@Param("status") ProductStatus status, @Param("ownerStatus") OwnerStatus ownerStatus, Limit limit);
 
 
 

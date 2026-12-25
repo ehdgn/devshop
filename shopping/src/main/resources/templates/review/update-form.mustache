@@ -1,42 +1,48 @@
-<a href="/reviews/{{reviewId}}" class="ct-back mp-back"><i class="bi bi-arrow-left" aria-hidden="true"></i> 리뷰로 돌아가기</a>
+<a href="/reviews/{{reviewId}}" class="mp-more mp-back"><i class="bi bi-chevron-left" aria-hidden="true"></i> 리뷰로 돌아가기</a>
 <h1 class="mp-title">리뷰 수정</h1>
 
-{{#review.reviewImage}}
-<div class="mp-panel mp-photo-row">
-    <img src="/images/{{review.reviewImage}}" alt="지금 리뷰 사진" class="mp-review-photo">
-    <form action="/reviews/{{reviewId}}/image" method="post" onsubmit="return confirm('리뷰 사진을 삭제하시겠습니까?')">
-        <input type="hidden" name="_method" value="delete">
-        <button type="submit" class="btn-line sc-delete">사진 삭제</button>
-    </form>
-</div>
-{{/review.reviewImage}}
-
-<form action="/reviews/{{reviewId}}" method="post" enctype="multipart/form-data" class="mp-panel mp-form">
+<form action="/reviews/{{reviewId}}" method="post" enctype="multipart/form-data">
     <input type="hidden" name="_method" value="put">
-    <fieldset class="mp-field">
-        <legend>별점</legend>
-        <div class="mp-rate">
-            <input type="radio" id="star-5" name="rating" value="5" {{#review.checked5}}checked{{/review.checked5}}><label for="star-5" title="5점">★</label>
-            <input type="radio" id="star-4" name="rating" value="4" {{#review.checked4}}checked{{/review.checked4}}><label for="star-4" title="4점">★</label>
-            <input type="radio" id="star-3" name="rating" value="3" {{#review.checked3}}checked{{/review.checked3}}><label for="star-3" title="3점">★</label>
-            <input type="radio" id="star-2" name="rating" value="2" {{#review.checked2}}checked{{/review.checked2}}><label for="star-2" title="2점">★</label>
-            <input type="radio" id="star-1" name="rating" value="1" {{#review.checked1}}checked{{/review.checked1}}><label for="star-1" title="1점">★</label>
-        </div>
-    </fieldset>
-
-    <label class="mp-field">
-        <span>리뷰 내용</span>
-        <textarea name="content" rows="6" required>{{review.content}}</textarea>
-    </label>
-
     {{#review.reviewImage}}<input type="hidden" name="reviewImageFilename" value="{{review.reviewImage}}">{{/review.reviewImage}}
-    <label class="mp-field">
-        <span>{{#review.reviewImage}}사진 바꾸기{{/review.reviewImage}}{{^review.reviewImage}}사진{{/review.reviewImage}} <small>(선택, JPG·PNG·GIF)</small></span>
-        <input type="file" name="reviewImage" accept="image/*">
-    </label>
-
-    <div class="mp-form-actions">
+    <section class="fs">
+        <header><h2>별점</h2></header>
+        <div class="fs-body">
+            <div class="mp-rate" role="radiogroup" aria-label="별점">
+                <input type="radio" id="star-5" name="rating" value="5" {{#review.checked5}}checked{{/review.checked5}}><label for="star-5" title="5점">★</label>
+                <input type="radio" id="star-4" name="rating" value="4" {{#review.checked4}}checked{{/review.checked4}}><label for="star-4" title="4점">★</label>
+                <input type="radio" id="star-3" name="rating" value="3" {{#review.checked3}}checked{{/review.checked3}}><label for="star-3" title="3점">★</label>
+                <input type="radio" id="star-2" name="rating" value="2" {{#review.checked2}}checked{{/review.checked2}}><label for="star-2" title="2점">★</label>
+                <input type="radio" id="star-1" name="rating" value="1" {{#review.checked1}}checked{{/review.checked1}}><label for="star-1" title="1점">★</label>
+            </div>
+        </div>
+    </section>
+    <section class="fs">
+        <header><h2>리뷰 내용</h2></header>
+        <div class="fs-body">
+            <textarea name="content" rows="7" required aria-label="리뷰 내용">{{review.content}}</textarea>
+        </div>
+    </section>
+    <section class="fs">
+        <header><h2>사진</h2><p>{{#review.reviewImage}}새로 고르면 바뀌어요.{{/review.reviewImage}}{{^review.reviewImage}}선택이에요.{{/review.reviewImage}} JPG, PNG, GIF 파일을 올릴 수 있어요.</p></header>
+        <div class="fs-body">
+            {{#review.reviewImage}}
+            <div class="mp-photo-row">
+                <img src="/images/{{review.reviewImage}}" alt="지금 리뷰 사진">
+                <button type="submit" form="photoDelete" class="btn-line sc-delete">사진 삭제</button>
+            </div>
+            {{/review.reviewImage}}
+            <input type="file" name="reviewImage" accept="image/*" aria-label="리뷰 사진">
+        </div>
+    </section>
+    <div class="fs-actions">
         <a href="/reviews/{{reviewId}}" class="btn-line">취소</a>
         <button type="submit" class="btn-buy">수정 완료</button>
     </div>
 </form>
+
+{{! 폼 안에 폼을 둘 수 없어 사진 삭제 폼은 밖에 두고 버튼의 form 속성으로 잇는다 }}
+{{#review.reviewImage}}
+<form action="/reviews/{{reviewId}}/image" method="post" id="photoDelete" onsubmit="return confirm('리뷰 사진을 삭제하시겠습니까?')">
+    <input type="hidden" name="_method" value="delete">
+</form>
+{{/review.reviewImage}}

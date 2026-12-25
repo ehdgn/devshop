@@ -1,0 +1,5 @@
+{{! 판 수량과 남은 재고를 막대 하나로 보여 준다. flex-grow 비율이 곧 수량 비율이라 계산이 필요 없다 }}
+<div class="sold">
+    <div class="sold-bar" aria-hidden="true"><i style="flex-grow: {{minusQuantity}}"></i><i style="flex-grow: {{stockQuantity}}"></i></div>
+    <p><span>판매 <b>{{minusQuantity}}</b></span><span>재고 <b>{{stockQuantity}}</b></span></p>
+</div>

@@ -1,6 +1,6 @@
 {{> layout/header }}
 
-<main class="site-container cl">
+<main class="cl">
     <nav class="pd-crumb" aria-label="현재 위치">
         <a href="/">홈</a>
         <i class="bi bi-chevron-right" aria-hidden="true"></i>
@@ -31,10 +31,9 @@
         {{/products}}
     </div>
     {{^products}}
-        <div class="pd-empty cl-empty">
-            <i class="bi bi-box-seam" aria-hidden="true"></i>
+        <div class="pd-empty">
             <p>이 카테고리에는 아직 상품이 없어요.</p>
-            <a href="/" class="btn-line">전체 상품 둘러보기</a>
+            <a href="/" class="btn-buy">전체 상품 둘러보기</a>
         </div>
     {{/products}}
 </main>

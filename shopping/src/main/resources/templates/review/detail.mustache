@@ -1,12 +1,14 @@
-<a href="/reviews" class="ct-back mp-back"><i class="bi bi-arrow-left" aria-hidden="true"></i> 내가 쓴 리뷰</a>
+<a href="/reviews" class="mp-more mp-back"><i class="bi bi-chevron-left" aria-hidden="true"></i> 내가 쓴 리뷰</a>
 <h1 class="mp-title">리뷰 상세</h1>
 
 {{#review}}
-<article class="mp-panel mp-review-detail">
+<article class="mp-review-detail">
+    {{#reviewImage}}<img src="/images/{{reviewImage}}" alt="리뷰 사진" class="mp-review-photo">{{/reviewImage}}
+    <div>
     <p class="mp-stars mp-stars-lg" aria-label="{{rating}}점">{{#stars}}★{{/stars}}<span>{{#emptyStars}}★{{/emptyStars}}</span></p>
     <p class="ct-code">{{#username}}{{username}}{{/username}}{{#createdAt}} · {{createdAt}}{{/createdAt}}</p>
-    {{#reviewImage}}<img src="/images/{{reviewImage}}" alt="리뷰 사진" class="mp-review-photo">{{/reviewImage}}
     <p class="mp-review-text">{{content}}</p>
+    </div>
 </article>
 {{/review}}
 

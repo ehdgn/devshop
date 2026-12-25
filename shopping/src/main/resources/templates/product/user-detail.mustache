@@ -1,13 +1,7 @@
 {{> layout/header }}
 
 {{#product}}
-<main class="site-container pd">
-    <nav class="pd-crumb" aria-label="현재 위치">
-        <a href="/">홈</a>
-        <i class="bi bi-chevron-right" aria-hidden="true"></i>
-        <a href="/categories/{{categoryId}}">{{categoryName}}</a>
-    </nav>
-
+<main class="pd">
     <div class="pd-top">
         <div class="pd-media">
             {{#thumbnailUrl}}<img src="{{thumbnailUrl}}" alt="{{name}}">{{/thumbnailUrl}}
@@ -16,13 +10,16 @@
         </div>
 
         <section class="pd-buy" aria-label="구매 정보">
-            <p class="pd-seller"><i class="bi bi-shop" aria-hidden="true"></i>{{ownerName}}</p>
+            <nav class="pd-crumb" aria-label="현재 위치">
+                <a href="/">홈</a>
+                <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                <a href="/categories/{{categoryId}}">{{categoryName}}</a>
+            </nav>
             <h1 class="pd-name">{{name}}</h1>
             <p class="pd-price"><strong>{{priceText}}</strong>원</p>
 
             <dl class="pd-facts">
                 <div><dt>판매자</dt><dd>{{ownerName}}</dd></div>
-                <div><dt>카테고리</dt><dd>{{categoryName}}</dd></div>
                 <div><dt>재고</dt><dd>{{#soldOut}}<span class="pd-out">품절</span>{{/soldOut}}{{^soldOut}}{{stockQuantity}}개 남음{{/soldOut}}</dd></div>
             </dl>
 
@@ -69,6 +66,8 @@
 </div>
 {{/product}}
 
+<p class="toast-note" role="status"></p>
+
 <script>
     async function loadTab(type, element, productId) {
         document.querySelectorAll('.pd-tabs button').forEach(b => b.classList.remove('active'));
@@ -110,7 +109,12 @@
 
     const cartBtn = document.querySelector('.pd-cart');
     cartBtn.addEventListener('click', async () => {
-        if (await addCart()) alert("장바구니에 상품을 담았습니다.");
+        if (!await addCart()) return;
+        const note = document.querySelector('.toast-note');
+        note.innerHTML = '장바구니에 담았어요. <a href="/cart">장바구니 보기</a>';
+        note.classList.add('show');
+        clearTimeout(note.timer);
+        note.timer = setTimeout(() => note.classList.remove('show'), 4000);
     });
     // 결제는 장바구니 단위로만 되어 있어서, 바로구매 = 담고 장바구니로 이동
     document.querySelector('.pd-now').addEventListener('click', async () => {

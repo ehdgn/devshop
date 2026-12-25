@@ -6,22 +6,16 @@
     <section class="mp-body">
         <h1 class="mp-title">운영 현황</h1>
 
-        <div class="sc-stats ad-stats">
-            <a href="/admin/users" class="sc-stat"><span>전체 회원</span><strong>{{userCount}}</strong></a>
-            <a href="/admin/owners" class="sc-stat sc-stat-warn"><span>승인 대기 입점사</span><strong>{{waitOwnerCount}}</strong></a>
-            <a href="/admin/products" class="sc-stat"><span>전체 상품</span><strong>{{productCount}}</strong></a>
-            <a href="/admin/chats" class="sc-stat"><span>상담 방</span><strong>{{chatCount}}</strong></a>
-        </div>
-
-        <div class="sc-grid">
-            <section class="mp-panel">
-                <header class="sc-panel-head">
+        <div class="sc-split">
+            <div>
+            <section class="sc-block">
+                <header class="sc-block-head">
                     <h2>승인 대기 입점사</h2>
-                    <a href="/admin/owners">전체 보기 <i class="bi bi-chevron-right" aria-hidden="true"></i></a>
+                    <a href="/admin/owners" class="mp-more">전체 보기 <i class="bi bi-chevron-right" aria-hidden="true"></i></a>
                 </header>
                 {{#waitOwners}}
-                <div class="sc-mini">
-                    <span class="sc-mini-name">{{ownerName}}<small>상품 {{totalProduct}}개</small></span>
+                <div class="sc-row">
+                    <span class="sc-row-name">{{ownerName}}<small>상품 {{totalProduct}}개</small></span>
                     <form action="/admin/owners/{{id}}/status" method="post">
                         <input type="hidden" name="_method" value="patch">
                         <input type="hidden" name="status" value="APPROVED">
@@ -34,14 +28,14 @@
                 {{/waitOwners}}
             </section>
 
-            <section class="mp-panel">
-                <header class="sc-panel-head">
+            <section class="sc-block">
+                <header class="sc-block-head">
                     <h2>최근 가입 회원</h2>
-                    <a href="/admin/users">전체 보기 <i class="bi bi-chevron-right" aria-hidden="true"></i></a>
+                    <a href="/admin/users" class="mp-more">전체 보기 <i class="bi bi-chevron-right" aria-hidden="true"></i></a>
                 </header>
                 {{#recentUsers}}
-                <div class="sc-mini">
-                    <span class="sc-mini-name">{{nickname}}<small>{{username}} · {{createdAtText}}</small></span>
+                <div class="sc-row">
+                    <span class="sc-row-name">{{nickname}}<small>{{username}} · {{createdAtText}}</small></span>
                     <span class="sc-badge ad-role" data-role="{{role}}">{{roleLabel}}</span>
                 </div>
                 {{/recentUsers}}
@@ -49,6 +43,14 @@
                 <p class="sc-none">아직 가입한 회원이 없어요.</p>
                 {{/recentUsers}}
             </section>
+            </div>
+
+            <aside class="sc-stats" aria-label="전체 수">
+                <a href="/admin/users" class="sc-stat"><span>전체 회원</span><strong>{{userCount}}</strong></a>
+                <a href="/admin/owners" class="sc-stat"><span>승인 대기 입점사</span><strong>{{waitOwnerCount}}</strong></a>
+                <a href="/admin/products" class="sc-stat"><span>전체 상품</span><strong>{{productCount}}</strong></a>
+                <a href="/admin/chats" class="sc-stat"><span>상담 방</span><strong>{{chatCount}}</strong></a>
+            </aside>
         </div>
     </section>
 </main>

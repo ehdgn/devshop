@@ -7,12 +7,20 @@
         <a href="/owner/products/{{product.id}}" class="mp-more mp-back"><i class="bi bi-chevron-left" aria-hidden="true"></i> 상품으로 돌아가기</a>
         <h1 class="mp-title">상품 수정</h1>
 
-        <form action="/owner/products/{{product.id}}" method="post" enctype="multipart/form-data" id="editForm" class="mp-form sc-form">
+        <form action="/owner/products/{{product.id}}" method="post" enctype="multipart/form-data" id="editForm" class="sc-form">
             <input type="hidden" name="_method" value="put">
             <input type="hidden" name="originalStock" value="{{product.stockQuantity}}">
             {{#product.thumbnailUrl}}<input type="hidden" name="existingThumbnail" value="{{product.thumbnailUrl}}">{{/product.thumbnailUrl}}
 
-            <div class="mp-panel sc-fields">
+            <div class="pf">
+                <div class="mp-field pf-media">
+                    <span>대표 이미지 <small>새로 고르면 바뀌어요</small></span>
+                        {{#product.thumbnailUrl}}<img id="previewImage" src="{{product.thumbnailUrl}}" alt="현재 대표 이미지"
+                             onerror="this.onerror=null; this.src='/images/{{product.thumbnailUrl}}';">{{/product.thumbnailUrl}}
+                        {{^product.thumbnailUrl}}<img id="previewImage" src="/img/no-image.png" alt="">{{/product.thumbnailUrl}}
+                        <input type="file" name="thumbnail" id="thumbnailInput" accept="image/*" aria-label="새 대표 이미지 파일">
+                </div>
+                <div class="sc-fields">
                 <label class="mp-field sc-wide">
                     <span>상품 이름 <em class="req-star">*</em></span>
                     <input type="text" name="productName" value="{{product.productName}}" required>
@@ -38,18 +46,10 @@
                     <span>재고 수량 <em class="req-star">*</em> <small>0이면 품절로 바뀌어요</small></span>
                     <input type="number" name="stockQuantity" min="0" value="{{product.stockQuantity}}" required>
                 </label>
-                <div class="mp-field sc-wide">
-                    <span>대표 이미지 <small>새로 고르면 바뀌어요</small></span>
-                    <div class="sc-thumb-row">
-                        {{#product.thumbnailUrl}}<img id="previewImage" class="sc-thumb" src="{{product.thumbnailUrl}}" alt="현재 대표 이미지"
-                             onerror="this.onerror=null; this.src='/images/{{product.thumbnailUrl}}';">{{/product.thumbnailUrl}}
-                        {{^product.thumbnailUrl}}<img id="previewImage" class="sc-thumb" src="/img/no-image.png" alt="">{{/product.thumbnailUrl}}
-                        <input type="file" name="thumbnail" id="thumbnailInput" accept="image/*" aria-label="새 대표 이미지 파일">
-                    </div>
                 </div>
             </div>
 
-            <div class="mp-panel">
+            <div>
                 <div class="mp-field">
                     <span>상품 설명</span>
                     <div id="editor"></div>
@@ -57,13 +57,13 @@
                 </div>
             </div>
 
-            <div class="mp-form-actions">
+            <div class="fs-actions">
                 <a href="/owner/products/{{product.id}}" class="btn-line">취소</a>
                 <button type="submit" class="btn-buy">수정 완료</button>
             </div>
         </form>
 
-        <div class="mp-panel sc-danger">
+        <div class="sc-danger">
             <div>
                 <strong>상품 삭제</strong>
                 <p>삭제하면 되돌릴 수 없어요.</p>
