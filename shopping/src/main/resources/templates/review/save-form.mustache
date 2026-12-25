@@ -1,29 +1,31 @@
 <h1 class="mp-title">리뷰 쓰기</h1>
-<form action="/reviews" method="post" enctype="multipart/form-data" class="mp-panel mp-form">
+<form action="/reviews" method="post" enctype="multipart/form-data">
     <input type="hidden" name="productId" value="{{productId}}">
-    <fieldset class="mp-field">
-        <legend>상품은 만족스러우셨나요?</legend>
-        <div class="mp-rate">
-            <input type="radio" id="star-5" name="rating" value="5" required><label for="star-5" title="5점">★</label>
-            <input type="radio" id="star-4" name="rating" value="4" ><label for="star-4" title="4점">★</label>
-            <input type="radio" id="star-3" name="rating" value="3" ><label for="star-3" title="3점">★</label>
-            <input type="radio" id="star-2" name="rating" value="2" ><label for="star-2" title="2점">★</label>
-            <input type="radio" id="star-1" name="rating" value="1" ><label for="star-1" title="1점">★</label>
+    <section class="fs">
+        <header><h2>별점</h2><p>상품은 만족스러우셨나요?</p></header>
+        <div class="fs-body">
+            <div class="mp-rate" role="radiogroup" aria-label="별점">
+                <input type="radio" id="star-5" name="rating" value="5" required><label for="star-5" title="5점">★</label>
+                <input type="radio" id="star-4" name="rating" value="4" ><label for="star-4" title="4점">★</label>
+                <input type="radio" id="star-3" name="rating" value="3" ><label for="star-3" title="3점">★</label>
+                <input type="radio" id="star-2" name="rating" value="2" ><label for="star-2" title="2점">★</label>
+                <input type="radio" id="star-1" name="rating" value="1" ><label for="star-1" title="1점">★</label>
+            </div>
         </div>
-    </fieldset>
-
-    <label class="mp-field">
-        <span>리뷰 내용</span>
-        <textarea name="content" rows="6" required
-                  placeholder="품질, 배송, 사용감처럼 다른 구매자에게 도움이 될 내용을 적어 주세요."></textarea>
-    </label>
-
-    <label class="mp-field">
-        <span>사진 <small>(선택, JPG·PNG)</small></span>
-        <input type="file" name="reviewImage" accept="image/*">
-    </label>
-
-    <div class="mp-form-actions">
+    </section>
+    <section class="fs">
+        <header><h2>리뷰 내용</h2><p>품질, 배송, 사용감처럼 다른 구매자에게 도움이 될 내용을 적어 주세요.</p></header>
+        <div class="fs-body">
+            <textarea name="content" rows="7" required aria-label="리뷰 내용"></textarea>
+        </div>
+    </section>
+    <section class="fs">
+        <header><h2>사진</h2><p>선택이에요. JPG, PNG 파일을 올릴 수 있어요.</p></header>
+        <div class="fs-body">
+            <input type="file" name="reviewImage" accept="image/*" aria-label="리뷰 사진">
+        </div>
+    </section>
+    <div class="fs-actions">
         <button type="button" class="btn-line" onclick="history.back()">취소</button>
         <button type="submit" class="btn-buy">리뷰 등록</button>
     </div>

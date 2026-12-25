@@ -13,6 +13,10 @@ public class ReviewResponse {
         if (thumbnailUrl == null || thumbnailUrl.isEmpty()) {
             return "/img/no-image.png";
         }
+        // 기본 데이터의 상품 사진은 /img/ 아래에 있다
+        if (thumbnailUrl.startsWith("/img/") || thumbnailUrl.startsWith("http://") || thumbnailUrl.startsWith("https://")) {
+            return thumbnailUrl;
+        }
         return "/images/" + thumbnailUrl;
     }
 
@@ -61,6 +65,7 @@ public class ReviewResponse {
 
         private Long productId;
         private String productName;
+        private String productThumbnail;
 
         /** 마이페이지 리뷰용 */
         public ListDTO(Review review) {
@@ -69,6 +74,7 @@ public class ReviewResponse {
             this.rating = review.getRating();
             this.productId = review.getProduct().getId();
             this.productName = review.getProduct().getProductName();
+            this.productThumbnail = getImagePath(review.getProduct().getThumbnailUrl());
 
             if (review.getUser() != null) {
                 this.username = review.getUser().getUsername();

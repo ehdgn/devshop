@@ -60,10 +60,10 @@ public class OrderResponse {
             this.thumbnailUrl = getImagePath(item.getProduct().getThumbnailUrl());
             this.status = item.getStatus();
             this.statusDisplay = switch (item.getStatus()) {
-                case PAID -> "구매완료";
-                case CONFIRMED -> "구매확정";
+                case PAID -> "결제 완료";
+                case CONFIRMED -> "구매 확정";
                 case REFUNDING -> "환불 처리 중";
-                case REFUNDED -> "환불";
+                case REFUNDED -> "환불 완료";
             };
             this.productId = item.getProduct().getId();
         }

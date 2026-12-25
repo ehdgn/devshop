@@ -1,16 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675">
 <defs>
-  <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c1d21"/><stop offset="1" stop-color="#26272c"/></linearGradient>
-  <radialGradient id="glow" cx="0.82" cy="0.1" r="0.8"><stop offset="0" stop-color="#f3b660" stop-opacity="0.18"/><stop offset="1" stop-color="#f3b660" stop-opacity="0"/></radialGradient>
   <filter id="blur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="14"/></filter>
   <linearGradient id="alu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9cdd3"/><stop offset="1" stop-color="#8f959d"/></linearGradient>
   <linearGradient id="char" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a4d55"/><stop offset="1" stop-color="#26282d"/></linearGradient>
   <linearGradient id="wood" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c08a5a"/><stop offset="1" stop-color="#86593a"/></linearGradient>
   <linearGradient id="cone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8c67f" stop-opacity="0.5"/><stop offset="1" stop-color="#f8c67f" stop-opacity="0"/></linearGradient>
-  <marker id="arr" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#f3b660"/></marker>
+  <marker id="arr" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#ff6a2b"/></marker>
 </defs>
-<rect width="1200" height="675" fill="url(#bg)"/>
-<rect width="1200" height="675" fill="url(#glow)"/>
+<rect width="1200" height="675" fill="#15171c"/>
 <text x="80" y="90" text-anchor="start" font-family="'Pretendard Variable', Pretendard, 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif" font-size="34" font-weight="800" fill="#ecebe7">색온도와 밝기를 고르는 스탠드</text>
 <ellipse cx="300" cy="570" rx="130" ry="22" fill="#000" opacity="0.45" filter="url(#blur)"/>
 <rect x="210" y="550" width="180" height="26" rx="13" fill="url(#char)"/>

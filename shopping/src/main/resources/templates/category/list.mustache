@@ -26,9 +26,9 @@
                     <td>
                         <span class="sc-product"><img src="{{imageUrl}}" alt=""><span>{{categoryName}}</span></span>
                     </td>
-                    <td><span class="sc-badge" data-status="{{#parentName}}INACTIVE{{/parentName}}{{^parentName}}ACTIVE{{/parentName}}">{{#parentName}}소분류{{/parentName}}{{^parentName}}대분류{{/parentName}}</span></td>
+                    <td>{{#parentName}}소분류{{/parentName}}{{^parentName}}대분류{{/parentName}}</td>
                     <td class="sc-muted">{{#parentName}}{{parentName}}{{/parentName}}{{^parentName}}-{{/parentName}}</td>
-                    <td class="num">{{displayOrder}}</td>
+                    <td class="num" data-label="순서">{{displayOrder}}</td>
                     <td class="sc-row-actions">
                         <div class="ad-actions">
                             <a href="/admin/categories/{{id}}/edit" class="btn-line">수정</a>

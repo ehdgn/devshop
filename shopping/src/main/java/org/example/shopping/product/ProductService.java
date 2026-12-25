@@ -13,6 +13,7 @@ import org.example.shopping.product.productEnum.ProductStatus;
 import org.example.shopping.users.enums.OwnerStatus;
 import org.example.shopping.users.owner.Owner;
 import org.example.shopping.users.owner.OwnerRepository;
+import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -182,7 +183,16 @@ public class ProductService {
 
 
     public List<ProductResponse.MainCardDTO> findAllForMain() {
-        return productRepository.findOnSale(ProductStatus.ACTIVE, OwnerStatus.APPROVED)
+        return findOnSale(Limit.unlimited());
+    }
+
+    // 빈 장바구니·주문 내역에 보여 줄 최근 상품
+    public List<ProductResponse.MainCardDTO> findNewArrivals() {
+        return findOnSale(Limit.of(4));
+    }
+
+    private List<ProductResponse.MainCardDTO> findOnSale(Limit limit) {
+        return productRepository.findOnSale(ProductStatus.ACTIVE, OwnerStatus.APPROVED, limit)
                 .stream()
                 .map(ProductResponse.MainCardDTO::new)
                 .toList();

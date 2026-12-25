@@ -1,25 +1,30 @@
-<form action="/user" method="post" class="mp-panel mp-form">
+<form action="/user" method="post">
     <input type="hidden" name="_method" value="put">
-    <label class="mp-field">
-        <span>비밀번호 <em class="req-star">*</em></span>
-        {{! 저장된 비밀번호(암호화된 값)를 화면에 넣으면 그대로 다시 암호화돼 로그인이 안 된다. 매번 직접 입력받는다. }}
-        <input type="password" name="password" required minlength="6" maxlength="16" autocomplete="new-password"
-               placeholder="지금 비밀번호 또는 새 비밀번호 (6~16자)">
-    </label>
-
-    <label class="mp-field">
-        <span>닉네임 <em class="req-star">*</em></span>
-        <input type="text" name="nickname" value="{{sessionUser.nickname}}" required minlength="2" maxlength="6">
-    </label>
-
-    <div class="mp-field">
-        <span>주소 <em class="req-star">*</em></span>
-        {{> user/address-form }}
-    </div>
-
-    {{> user/gender-field }}
-
-    <div class="mp-form-actions">
+    <section class="fs">
+        <header><h2>프로필</h2></header>
+        <div class="fs-body">
+            <label class="mp-field">
+                <span>닉네임 <em class="req-star">*</em></span>
+                <input type="text" name="nickname" value="{{sessionUser.nickname}}" required minlength="2" maxlength="6">
+            </label>
+            {{> user/gender-field }}
+        </div>
+    </section>
+    <section class="fs">
+        <header><h2>주소 <em class="req-star">*</em></h2><p>우편번호와 도로명 주소는 주소 검색으로 채워져요.</p></header>
+        <div class="fs-body">
+            {{> user/address-form }}
+        </div>
+    </section>
+    <section class="fs">
+        <header><h2>비밀번호 <em class="req-star">*</em></h2><p>저장하려면 지금 비밀번호를 입력해 주세요. 새 비밀번호를 적으면 그 비밀번호로 바뀌어요.</p></header>
+        <div class="fs-body">
+            {{! 저장된 비밀번호(암호화된 값)를 화면에 넣으면 그대로 다시 암호화돼 로그인이 안 된다. 매번 직접 입력받는다. }}
+            <input type="password" name="password" required minlength="6" maxlength="16" autocomplete="new-password"
+                   placeholder="6~16자" aria-label="비밀번호">
+        </div>
+    </section>
+    <div class="fs-actions">
         <button type="submit" class="btn-buy">저장</button>
     </div>
 </form>

@@ -1,4 +1,3 @@
-</main>
 <footer class="site-footer">
     <div class="site-container footer-inner">
         <div class="footer-brand">
@@ -6,7 +5,6 @@
             <p>개발자에게 필요한 장비를 모아 파는 셀렉트숍</p>
         </div>
         <nav class="footer-links" aria-label="하단 메뉴">
-            <a href="#">고객센터</a>
             <a href="/user/join">회원가입</a>
             <a href="/owner/join">입점 신청</a>
         </nav>
@@ -17,12 +15,8 @@
 {{#sessionUser}}
     {{^isAdmin}}
         {{^isUser}}
-        <div id="floatingBanner" class="floating-banner">
-            <div class="banner-content">
-                <a href="/owner/chat">
-                    <div class="banner-icon"><i class="fa-solid fa-headset"></i></div>
-                </a>
-            </div>
+        <div class="floating-banner">
+            <a href="/owner/chat" aria-label="관리자에게 문의하기"><i class="fa-solid fa-headset" aria-hidden="true"></i></a>
         </div>
         {{/isUser}}
     {{/isAdmin}}
@@ -30,15 +24,13 @@
 
 
 <script>
-    function closeBanner() {
-        const banner = document.getElementById('floatingBanner');
-        // 부드럽게 사라지는 효과
-        banner.style.opacity = '0';
-        banner.style.transform = 'scale(0.9)';
-        setTimeout(() => {
-            banner.style.display = 'none';
-        }, 300);
-    }
+    // 누른 상품 사진에만 이름을 붙여, 상세 화면의 큰 사진(.pd-media)으로 이어지게 한다 (이름은 한 화면에 하나만 허용된다)
+    document.addEventListener('click', e => {
+        const tile = e.target.closest('.product-tile');
+        if (!tile) return;
+        document.querySelectorAll('.tile-image').forEach(el => el.style.viewTransitionName = '');
+        tile.querySelector('.tile-image').style.viewTransitionName = 'product';
+    });
 </script>
 
 <script>

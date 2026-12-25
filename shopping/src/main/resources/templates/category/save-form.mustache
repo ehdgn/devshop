@@ -8,8 +8,8 @@
         <h1 class="mp-title">카테고리 등록</h1>
 
         <div class="sc-grid">
-            <form action="/admin/categories" method="post" enctype="multipart/form-data" class="mp-panel mp-form sc-form">
-                <header class="sc-panel-head"><h2>대분류</h2></header>
+            <form action="/admin/categories" method="post" enctype="multipart/form-data" class="sc-block mp-form">
+                <header class="sc-block-head"><h2>대분류</h2></header>
                 <label class="mp-field">
                     <span>이름 <em class="req-star">*</em></span>
                     <input type="text" name="categoryName" placeholder="예) 키보드·마우스" required>
@@ -25,8 +25,8 @@
                 <div class="mp-form-actions"><button type="submit" class="btn-buy">대분류 추가</button></div>
             </form>
 
-            <form action="/admin/categories" method="post" enctype="multipart/form-data" class="mp-panel mp-form sc-form">
-                <header class="sc-panel-head"><h2>소분류</h2></header>
+            <form action="/admin/categories" method="post" enctype="multipart/form-data" class="sc-block mp-form">
+                <header class="sc-block-head"><h2>소분류</h2></header>
                 <label class="mp-field">
                     <span>상위 카테고리 <em class="req-star">*</em></span>
                     <select name="parentId" required>

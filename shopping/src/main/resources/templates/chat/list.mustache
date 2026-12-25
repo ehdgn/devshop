@@ -6,18 +6,16 @@
     <section class="mp-body">
         <h1 class="mp-title">1:1 상담</h1>
 
-        <div class="ad-rooms">
+        <div class="sc-block sc-rooms">
             {{#chatRoomList}}
-            <a href="/admin/chats/{{chatRoomId}}" class="sc-stat ad-room">
-                <span><i class="bi bi-chat-dots" aria-hidden="true"></i> 상담 방 {{chatRoomId}}</span>
-                <strong>{{userId}}번 회원</strong>
-                <em>대화 열기 <i class="bi bi-chevron-right" aria-hidden="true"></i></em>
+            <a href="/admin/chats/{{chatRoomId}}" class="sc-row">
+                <span class="sc-row-name">{{userId}}번 회원<small>상담 방 {{chatRoomId}}</small></span>
+                <span class="mp-more">대화 열기 <i class="bi bi-chevron-right" aria-hidden="true"></i></span>
             </a>
             {{/chatRoomList}}
         </div>
         {{^chatRoomList}}
         <div class="pd-empty">
-            <i class="bi bi-chat-dots" aria-hidden="true"></i>
             <p>열린 상담이 없어요.</p>
         </div>
         {{/chatRoomList}}

@@ -1,23 +1,25 @@
 {{> layout/header }}
 
-<main class="site-container">
-    <section class="intro" aria-label="사이트 소개">
-        <div class="intro-text">
-            <h1>밤 11시,<br>개발자의 책상</h1>
-            <p>조용한 키보드와 따뜻한 조명, 입점 판매자들이 직접 고른 책상 용품을 모았어요.</p>
-            <div class="chip-row">
-                {{#category}}<a href="/categories/{{id}}" class="chip">{{categoryName}}</a>{{/category}}
-            </div>
-        </div>
-        <div class="intro-mosaic">
-            {{#category}}
-                <a href="/categories/{{id}}" class="mosaic-cell">
-                    {{#imageUrl}}<img src="{{imageUrl}}" alt="">{{/imageUrl}}
-                    <span>{{categoryName}}</span>
-                </a>
-            {{/category}}
+<main>
+    <section class="hero">
+        <div class="site-container hero-inner">
+            <h1>개발자의 책상,<br>하나씩 채우기</h1>
+            <a href="#newest" class="btn-buy">상품 보러 가기</a>
+            <img src="/img/desk.jpg" alt="" width="1600" height="1390">
         </div>
     </section>
 
+    <nav class="aisles" aria-label="카테고리 바로가기">
+        <div class="site-container aisles-row">
+            {{#category}}
+                <a href="/categories/{{id}}" class="aisle">
+                    {{#imageUrl}}<img src="{{imageUrl}}" alt="">{{/imageUrl}}
+                    {{categoryName}}
+                </a>
+            {{/category}}
+        </div>
+    </nav>
+
     {{> product/card }}
+</main>
 {{> layout/footer }}

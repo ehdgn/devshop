@@ -6,8 +6,14 @@
     <section class="mp-body">
         <h1 class="mp-title">상품 등록</h1>
 
-        <form action="/owner/products" method="post" enctype="multipart/form-data" id="productForm" class="mp-form sc-form">
-            <div class="mp-panel sc-fields">
+        <form action="/owner/products" method="post" enctype="multipart/form-data" id="productForm" class="sc-form">
+            <div class="pf">
+                <div class="mp-field pf-media">
+                    <span>대표 이미지 <em class="req-star">*</em></span>
+                        <img id="previewImage" src="/img/no-image.png" alt="">
+                        <input type="file" name="thumbnail" id="thumbnailInput" accept="image/*" required aria-label="대표 이미지 파일">
+                </div>
+                <div class="sc-fields">
                 <label class="mp-field sc-wide">
                     <span>상품 이름 <em class="req-star">*</em></span>
                     <input type="text" name="productName" placeholder="예) 기계식 키보드 87키" required>
@@ -31,16 +37,10 @@
                     <span>재고 수량 <em class="req-star">*</em></span>
                     <input type="number" name="stockQuantity" min="0" placeholder="0" required>
                 </label>
-                <div class="mp-field sc-wide">
-                    <span>대표 이미지 <em class="req-star">*</em></span>
-                    <div class="sc-thumb-row">
-                        <img id="previewImage" class="sc-thumb" src="/img/no-image.png" alt="">
-                        <input type="file" name="thumbnail" id="thumbnailInput" accept="image/*" required aria-label="대표 이미지 파일">
-                    </div>
                 </div>
             </div>
 
-            <div class="mp-panel">
+            <div>
                 <div class="mp-field">
                     <span>상품 설명 <em class="req-star">*</em></span>
                     <div id="editor"></div>
@@ -48,7 +48,7 @@
                 </div>
             </div>
 
-            <div class="mp-form-actions">
+            <div class="fs-actions">
                 <a href="/owner/products" class="btn-line">취소</a>
                 <button type="submit" class="btn-buy">등록하기</button>
             </div>

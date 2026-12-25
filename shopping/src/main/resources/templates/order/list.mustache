@@ -1,19 +1,21 @@
+<div class="sc-titlebar">
+<h1 class="mp-title">주문 내역</h1>
 <form action="/orders" class="mp-search" role="search">
     <i class="bi bi-search" aria-hidden="true"></i>
     <input type="search" name="keyword" value="{{#keyword}}{{keyword}}{{/keyword}}" placeholder="상품 이름으로 찾기" aria-label="주문 검색">
     {{#keyword}}<a href="/orders" class="mp-search-reset">전체 보기</a>{{/keyword}}
 </form>
+</div>
 
 {{#orderList}}
 <article class="mp-order">
     <header class="mp-order-head">
-        <div>
-            <strong>{{orderedAt}}</strong>
-            <span>주문번호 {{orderNumber}}</span>
-        </div>
-        <a href="/orders/{{id}}">주문 상세 <i class="bi bi-chevron-right" aria-hidden="true"></i></a>
+        <strong>{{orderedAt}}</strong>
+        <span>주문번호 <br>{{orderNumber}}</span>
+        <a href="/orders/{{id}}" class="mp-more">주문 상세 <i class="bi bi-chevron-right" aria-hidden="true"></i></a>
     </header>
 
+    <div class="mp-order-items">
     {{#orderItems}}
     <div class="mp-order-item" data-status="{{status}}">
         <a href="/products/{{productId}}" class="ct-thumb"><img src="{{thumbnailUrl}}" alt=""></a>
@@ -29,15 +31,16 @@
         </div>
     </div>
     {{/orderItems}}
+    </div>
 </article>
 {{/orderList}}
 
 {{^orderList}}
 <div class="pd-empty">
-    <i class="bi bi-receipt" aria-hidden="true"></i>
     <p>{{#keyword}}'{{keyword}}'에 맞는 주문이 없어요.{{/keyword}}{{^keyword}}아직 주문한 상품이 없어요.{{/keyword}}</p>
-    <a href="/" class="btn-line ct-empty-link">상품 둘러보기</a>
+    <a href="/" class="btn-buy">상품 둘러보기</a>
 </div>
+{{^keyword}}{{> product/new-arrivals}}{{/keyword}}
 {{/orderList}}
 
 <script>

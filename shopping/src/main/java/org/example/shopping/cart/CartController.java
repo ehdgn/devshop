@@ -5,6 +5,7 @@ import jakarta.validation.Valid;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import org.example.shopping._core.interceptor.SessionInterceptor;
+import org.example.shopping.product.ProductService;
 import org.example.shopping.users.User;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
@@ -17,6 +18,7 @@ import java.util.Map;
 @Controller
 public class CartController {
     private final CartService cartService;
+    private final ProductService productService;
 
     // 장바구니 조회
     @GetMapping("/cart")
@@ -28,6 +30,7 @@ public class CartController {
         CartResponse.CartDTO cart = cartService.getCartByUserId(sessionUser.getId());
 
         model.addAttribute("cart", cart);
+        if (!cart.isHasItems()) model.addAttribute("newArrivals", productService.findNewArrivals());
 
         return "cart/list";
     }

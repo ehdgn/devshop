@@ -26,7 +26,7 @@
 
             {{#cart.sellerGroups}}
             <div class="ct-group">
-                <p class="ct-seller"><i class="bi bi-shop" aria-hidden="true"></i>{{ownerName}}</p>
+                <p class="ct-seller">{{ownerName}}</p>
                 {{#items}}
                 <article class="ct-item">
                     <label class="ct-check">
@@ -72,10 +72,10 @@
 
     {{^cart.hasItems}}
         <div class="pd-empty">
-            <i class="bi bi-bag" aria-hidden="true"></i>
             <p>장바구니가 비어 있어요.</p>
-            <a href="/" class="btn-line ct-empty-link">상품 둘러보기</a>
+            <a href="/" class="btn-buy">상품 둘러보기</a>
         </div>
+        {{> product/new-arrivals}}
     {{/cart.hasItems}}
 </main>
 

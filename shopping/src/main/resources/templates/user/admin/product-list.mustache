@@ -4,6 +4,7 @@
     {{> layout/admin-nav}}
 
     <section class="mp-body">
+        <div class="sc-titlebar">
         <h1 class="mp-title">상품</h1>
 
         <form action="/admin/products" method="get" class="mp-search" role="search">
@@ -11,6 +12,7 @@
             <input type="search" name="keyword" value="{{#keyword}}{{keyword}}{{/keyword}}" placeholder="상품 이름으로 찾기" aria-label="상품 검색" required>
             {{#keyword}}<a href="/admin/products" class="mp-search-reset">전체 보기</a>{{/keyword}}
         </form>
+        </div>
 
         {{#hasProducts}}
         <div class="sc-table-wrap">
@@ -21,7 +23,7 @@
                     <th scope="col">판매자</th>
                     <th scope="col">카테고리</th>
                     <th scope="col" class="num">가격</th>
-                    <th scope="col" class="num">재고</th>
+                    <th scope="col">판매와 재고</th>
                     <th scope="col">상태</th>
                 </tr>
                 </thead>
@@ -37,7 +39,7 @@
                     <td class="sc-muted">{{ownerName}}</td>
                     <td class="sc-muted">{{categoryName}}</td>
                     <td class="num">{{priceText}}원</td>
-                    <td class="num">{{stockQuantity}}</td>
+                    <td class="sold-cell">{{> product/stock-bar}}</td>
                     <td><span class="sc-badge" data-status="{{status}}">{{statusLabel}}</span></td>
                 </tr>
                 {{/products}}
@@ -48,7 +50,6 @@
 
         {{^products}}
         <div class="pd-empty">
-            <i class="bi bi-box-seam" aria-hidden="true"></i>
             <p>{{#keyword}}'{{keyword}}'에 맞는 상품이 없어요.{{/keyword}}{{^keyword}}등록된 상품이 없어요.{{/keyword}}</p>
         </div>
         {{/products}}
