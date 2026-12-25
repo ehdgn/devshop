@@ -62,7 +62,7 @@ erDiagram
 | 기술 | Java 17, Spring Boot 3.5, Spring Data JPA, Mustache(서버 렌더링), WebSocket + STOMP(1:1 상담), MySQL / H2, Toast UI 편집기 |
 | 외부 연동 | 토스페이먼츠(결제·부분 취소), 카카오 로그인, 도로명 주소 API, Gmail SMTP(이메일 인증) |
 | 팀 단계 | 4명, 6주 |
-| 개선 단계 | 혼자, PR 29개 ([#1](https://github.com/ehdgn/devshop/pull/1) ~ [#31](https://github.com/ehdgn/devshop/pull/31), 디자인 시안 2개는 닫음) |
+| 개선 단계 | 혼자, PR 30개 ([#1](https://github.com/ehdgn/devshop/pull/1) ~ [#32](https://github.com/ehdgn/devshop/pull/32), 디자인 시안 2개는 닫음) |
 | 테스트·CI | 테스트 52개 (단위 테스트 32개 + DB·웹 통합 테스트 19개 + 앱 기동 테스트 1개), PR·푸시마다 GitHub Actions로 자동 실행 |
 
 ## 내 역할
