@@ -51,7 +51,7 @@ erDiagram
     }
 ```
 
-**3. 권한·보안 문제 11건** ([#1](https://github.com/ehdgn/devshop/pull/1) ~ [#8](https://github.com/ehdgn/devshop/pull/8), [#24](https://github.com/ehdgn/devshop/pull/24))
+**3. 권한·보안 문제 14건** ([#1](https://github.com/ehdgn/devshop/pull/1) ~ [#8](https://github.com/ehdgn/devshop/pull/8), [#24](https://github.com/ehdgn/devshop/pull/24), [#31](https://github.com/ehdgn/devshop/pull/31), [#34](https://github.com/ehdgn/devshop/pull/34))
 아무 비밀번호로나 로그인되던 문제, 남의 주문을 환불할 수 있던 문제, 업로드 경로 조작, 카카오 계정 탈취, 저장형 XSS, 이메일 인증 우회, 돈 없이 주문이 완료되던 모의 결제 등을 고쳤습니다. 공통 원인은 **"로그인했는지"만 보고 "누구 것인지"는 보지 않았던 것**과 **브라우저가 보낸 값을 그대로 믿은 것**이었습니다. 위험한 곳부터 테스트를 붙이고 CI로 자동 실행되게 했습니다.
 
 ## 한눈에 보기
@@ -62,8 +62,8 @@ erDiagram
 | 기술 | Java 17, Spring Boot 3.5, Spring Data JPA, Mustache(서버 렌더링), WebSocket + STOMP(1:1 상담), MySQL / H2, Toast UI 편집기 |
 | 외부 연동 | 토스페이먼츠(결제·부분 취소), 카카오 로그인, 도로명 주소 API, Gmail SMTP(이메일 인증) |
 | 팀 단계 | 4명, 6주 |
-| 개선 단계 | 혼자, PR 31개 ([#1](https://github.com/ehdgn/devshop/pull/1) ~ [#33](https://github.com/ehdgn/devshop/pull/33), 디자인 시안 2개는 닫음) |
-| 테스트·CI | 테스트 58개 (단위 테스트 32개 + DB·웹 통합 테스트 25개 + 앱 기동 테스트 1개), PR·푸시마다 GitHub Actions로 자동 실행 |
+| 개선 단계 | 혼자, PR 32개 ([#1](https://github.com/ehdgn/devshop/pull/1) ~ [#34](https://github.com/ehdgn/devshop/pull/34), 디자인 시안 2개는 닫음) |
+| 테스트·CI | 테스트 64개 (단위 테스트 32개 + DB·웹 통합 테스트 31개 + 앱 기동 테스트 1개), PR·푸시마다 GitHub Actions로 자동 실행 |
 
 ## 내 역할
 
@@ -100,7 +100,7 @@ erDiagram
 팀 프로젝트가 끝난 뒤 코드를 다시 읽으며 찾은 문제 중 중요한 것들입니다. 모든 수정은 PR로 나눠 올렸고, PR마다 **확인한 것과 확인하지 못한 것**을 함께 적었습니다. 항목을 누르면 펼쳐집니다.
 
 <details>
-<summary><b>보안</b> 11건</summary>
+<summary><b>보안</b> 14건</summary>
 
 | 문제 | 원인 | 해결 | 확인 | PR |
 |---|---|---|---|---|
@@ -115,6 +115,9 @@ erDiagram
 | 돈 없이 주문이 완료됨 | 테스트용 모의 결제가 모든 환경에서 열려 있었음. 막은 뒤에도 토스 승인 주소에 `method=MOCK`을 넣으면 우회됐음 | 설정으로 켠 개발 환경에서만 허용하고, 승인 주소는 토스 결제만 받음 | 모의 결제를 끈 환경에서 우회 주문을 재현한 뒤, 거절되고 재고가 그대로인지 확인 | [#24](https://github.com/ehdgn/devshop/pull/24), [#31](https://github.com/ehdgn/devshop/pull/31) |
 | 이메일 인증번호가 서버 로그에 남음 | 메일 디버그 출력이 켜져 있어 본문이 통째로 찍힘 | 디버그 출력을 끔 | 인증 메일을 보낸 뒤 로그에 본문이 없는 것 확인 | [#31](https://github.com/ehdgn/devshop/pull/31) |
 | 정지된 입점사의 상품이 계속 팔림 | 상품 목록·결제가 입점사 상태를 보지 않음 | 정지·승인 대기 입점사 상품은 숨기고 장바구니·결제에서 차단 | 정지 시 목록에서 사라지고 상세 404, 해제하면 복구 | [#24](https://github.com/ehdgn/devshop/pull/24) |
+| 로그인된 화면만 있으면 비밀번호를 바꿀 수 있음 | 내 정보 수정이 현재 비밀번호를 묻지 않음 | 현재 비밀번호가 맞아야 저장 (비밀번호가 없는 카카오 회원은 제외) | 현재 비밀번호가 틀리면 바뀌지 않는지 테스트 | [#34](https://github.com/ehdgn/devshop/pull/34) |
+| 비밀번호를 계속 넣어 보며 맞힐 수 있음 | 로그인 시도 횟수에 제한이 없음 | 연속 5번 틀리면 5분 잠금. 횟수는 DB에 저장하고, 동시 시도에도 정확히 세도록 회원 행을 잠금 | 5번 틀린 뒤에는 맞는 비밀번호도 거절되고, 동시에 시도해도 5번까지만 확인하는지 테스트 | [#34](https://github.com/ehdgn/devshop/pull/34) |
+| 삭제된 회원이 계속 로그인돼 있음 | 세션에 남은 로그인 당시 정보만 봄 | 요청마다 회원이 있는지 DB에서 확인하고, 없으면 세션을 끊음 | 회원을 삭제한 뒤 요청하면 로그인이 풀리는지 테스트 | [#34](https://github.com/ehdgn/devshop/pull/34) |
 
 </details>
 
@@ -142,7 +145,7 @@ erDiagram
 
 | 문제 | 원인 | 해결 | PR |
 |---|---|---|---|
-| 내 정보 수정 후 로그인이 안 됨 | 암호화된 비밀번호를 입력칸에 채워 보내, 저장할 때 다시 암호화 | 비밀번호는 매번 직접 입력 | [#17](https://github.com/ehdgn/devshop/pull/17) |
+| 내 정보 수정 후 로그인이 안 됨 | 암호화된 비밀번호를 입력칸에 채워 보내, 저장할 때 다시 암호화 | 암호화된 값을 입력칸에 채우지 않음. 이후 현재 비밀번호와 새 비밀번호 칸을 나누고, 새 비밀번호를 비우면 그대로 유지 | [#17](https://github.com/ehdgn/devshop/pull/17), [#34](https://github.com/ehdgn/devshop/pull/34) |
 | 상품 수정 때마다 카테고리가 첫 번째로 바뀜 | 수정 화면이 저장된 카테고리를 선택해 두지 않음 | 저장된 값 선택 | [#18](https://github.com/ehdgn/devshop/pull/18) |
 | 리뷰 별점 0점, 150자 넘는 내용이 저장됨 | 검증 그룹이 DTO 클래스만 가리켜 **기본 그룹 검사가 하나도 실행되지 않음** | 기본 검증으로 변경, `@Max` → `@Size` | [#24](https://github.com/ehdgn/devshop/pull/24) |
 | 이름이 빈 카테고리와 재고가 음수인 상품이 저장되고, 값을 빼고 보내면 500 오류 | 검사 규칙이 없거나, 있어도 컨트롤러에 `@Valid`가 없어 실행되지 않음 | 규칙을 채우고 `@Valid` 적용, 실패는 400으로 응답 | [#31](https://github.com/ehdgn/devshop/pull/31) |
