@@ -102,9 +102,9 @@ public class ProductResponse {
             this.productName = product.getProductName();
             this.price = product.getPrice().intValue();
             this.priceText = MoneyUtils.format(product.getPrice());
-            this.status = product.getStatus().name();
-            this.statusLabel = statusLabel(product.getStatus());
-            this.soldOut = product.getStatus() == ProductStatus.SOLD_OUT;
+            this.status = product.getDisplayStatus().name();
+            this.statusLabel = statusLabel(product.getDisplayStatus());
+            this.soldOut = product.getDisplayStatus() == ProductStatus.SOLD_OUT;
             this.thumbnailUrl = getImagePath(product.getThumbnailUrl());
             this.stockQuantity = product.getStockQuantity();
             this.minusQuantity = product.getMinusQuantity();
@@ -142,13 +142,13 @@ public class ProductResponse {
             this.productCode = product.getProductCode();
             this.price = product.getPrice().intValue();
             this.priceText = MoneyUtils.format(product.getPrice());
-            this.statusLabel = statusLabel(product.getStatus());
-            this.soldOut = product.getStatus() == ProductStatus.SOLD_OUT;
+            this.statusLabel = statusLabel(product.getDisplayStatus());
+            this.soldOut = product.getDisplayStatus() == ProductStatus.SOLD_OUT;
             this.stockQuantity = product.getStockQuantity();
             this.minusQuantity = product.getMinusQuantity();
             this.description = product.getDescription();
             this.thumbnailUrl = getImagePath(product.getThumbnailUrl());
-            this.status = product.getStatus().name();
+            this.status = product.getDisplayStatus().name();
 
             if (product.getCategory() != null) {
                 this.categoryName = product.getCategory().getCategoryName();
@@ -222,8 +222,8 @@ public class ProductResponse {
             this.productName = product.getProductName();
             this.price = product.getPrice().intValue();
             this.priceText = MoneyUtils.format(product.getPrice());
-            this.status = product.getStatus().name();
-            this.statusLabel = statusLabel(product.getStatus());
+            this.status = product.getDisplayStatus().name();
+            this.statusLabel = statusLabel(product.getDisplayStatus());
             this.thumbnailUrl = getImagePath(product.getThumbnailUrl());
             this.stockQuantity = product.getStockQuantity();
             this.minusQuantity = product.getMinusQuantity();
@@ -261,12 +261,12 @@ public class ProductResponse {
             this.productCode = product.getProductCode();
             this.price = product.getPrice().intValue();
             this.priceText = MoneyUtils.format(product.getPrice());
-            this.statusLabel = statusLabel(product.getStatus());
+            this.statusLabel = statusLabel(product.getDisplayStatus());
             this.stockQuantity = product.getStockQuantity();
             this.minusQuantity = product.getMinusQuantity();
             this.description = product.getDescription();
             this.thumbnailUrl = getImagePath(product.getThumbnailUrl());
-            this.status = product.getStatus().name();
+            this.status = product.getDisplayStatus().name();
 
             if (product.getOwner() != null) {
                 this.ownerName = product.getOwner().getName();

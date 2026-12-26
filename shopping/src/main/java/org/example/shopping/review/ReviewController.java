@@ -56,7 +56,7 @@ public class ReviewController {
         List<ReviewResponse.InProductReviewDTO> inProductReviewList = reviewService.reviewInProduct(productId);
 
         model.addAttribute("inProductReviewList", inProductReviewList);
-        return "/review/review-in-product";
+        return "review/review-in-product";
     }
 
     // 특정 상품에 대한 별점 백분율 조회

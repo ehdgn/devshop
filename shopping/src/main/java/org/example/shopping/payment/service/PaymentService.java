@@ -252,7 +252,6 @@ public class PaymentService {
         Cart cart = cartRepository.findByUserId(user.getId())
                 .orElseThrow(() -> new Exception404("장바구니를 찾을 수 없습니다."));
         cart.removeCheckedItem();
-        cart.updateAmount();
 
         // 메일은 주문이 저장된 뒤에 보낸다: 트랜잭션 안에서 보내면 메일 서버가 느린 동안 재고 행 잠금이 풀리지 않는다
         User buyer = order.getUser();

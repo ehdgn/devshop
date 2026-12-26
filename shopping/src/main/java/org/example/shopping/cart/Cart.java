@@ -27,8 +27,6 @@ public class Cart {
     @OneToMany(mappedBy = "cart", orphanRemoval = true, cascade = CascadeType.ALL)
     private List<CartItem> cartItems = new ArrayList<>();
 
-    private Long amount;
-
     public Cart(User user) {
         this.user = user;
     }
@@ -63,10 +61,10 @@ public class Cart {
         cartItem.toggleItem();
     }
 
-    // 카트 총액 업데이트
-    public void updateAmount() {
+    // 선택한 상품의 합계
+    public Long getAmount() {
 
-        this.amount = cartItems.stream()
+        return cartItems.stream()
                 .filter(CartItem::isItemChecked)
                 .mapToLong(CartItem::getTotalPrice)
                 .sum();

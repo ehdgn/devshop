@@ -31,7 +31,7 @@ public class OrderController {
         boolean noOrders = orderList.isEmpty() && (keyword == null || keyword.isBlank());
         if (noOrders) model.addAttribute("newArrivals", productService.findNewArrivals());
 
-        return "/user/mypage-orderList";
+        return "user/mypage-orderList";
     }
 
     @GetMapping("/orders/{orderId}")

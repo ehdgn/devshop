@@ -33,8 +33,7 @@ public class CartResponse {
 
         public CartDTO(Cart cart) {
             this.id = cart.getId();
-            Long amount = cart.getAmount() == null ? 0 : cart.getAmount();
-            this.amount = MoneyUtils.format(amount);
+            this.amount = MoneyUtils.format(cart.getAmount());
             this.cartItems = cart.getCartItems().stream()
                     .map(CartItemDTO::new)
                     .toList();

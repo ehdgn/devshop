@@ -28,14 +28,11 @@ public class CartItem {
 
     private Integer quantity;
 
-    private Long totalPrice;
-
     @Builder
     public CartItem(Cart cart ,Product product, Integer quantity) {
         this.cart = cart;
         this.product = product;
         this.quantity = quantity;
-        this.totalPrice = product.getPrice() * quantity;
         this.isChecked = true;
     }
 
@@ -55,7 +52,8 @@ public class CartItem {
         this.quantity = quantity;
     }
 
-    public void updateTotalPrice() {
-        this.totalPrice = this.quantity * this.product.getPrice();
+    // 저장하지 않고 지금 가격으로 계산한다: 담아 둔 뒤 판매자가 가격을 바꾸면 결제액과 주문 상품 금액(환불액)이 달라졌다
+    public Long getTotalPrice() {
+        return this.quantity * this.product.getPrice();
     }
 }

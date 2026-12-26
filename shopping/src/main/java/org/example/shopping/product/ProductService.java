@@ -45,14 +45,6 @@ public class ProductService {
         return new ProductResponse.DetailDTO(getOwnedProduct(id, userId));
     }
 
-    public List<ProductResponse.ListDTO> findByStatus(ProductStatus status, Long userId) {
-        Owner owner = ownerRepository.findByUserId(userId).orElseThrow(() -> new Exception404("없음"));
-        return productRepository.findByStatusWithUser(status, owner.getId())
-                .stream()
-                .map(ProductResponse.ListDTO::new)
-                .toList();
-    }
-
     public List<ProductResponse.ListDTO> findByCategoryId(Long categoryId) {
         return productRepository.findByCategoryIdWithCategory(categoryId)
                 .stream()

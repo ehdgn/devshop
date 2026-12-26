@@ -106,8 +106,13 @@ public class Product {
         return this.status != ProductStatus.INACTIVE && this.owner.isAPPROVED();
     }
 
+    // 다 팔려도 저장된 상태는 판매중으로 남는다(환불되면 다시 팔 수 있게). 재고까지 보고 품절인지 정한다
+    public ProductStatus getDisplayStatus() {
+        return this.status == ProductStatus.ACTIVE && this.stockQuantity <= 0 ? ProductStatus.SOLD_OUT : this.status;
+    }
+
     // 지금 살 수 있는 상품
     public boolean isPurchasable() {
-        return this.status == ProductStatus.ACTIVE && this.owner.isAPPROVED();
+        return getDisplayStatus() == ProductStatus.ACTIVE && this.owner.isAPPROVED();
     }
 }

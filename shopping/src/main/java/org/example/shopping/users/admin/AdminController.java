@@ -73,7 +73,7 @@ public class AdminController {
         List<OwnerResponse.OwnerList> ownerList = ownerService.ownerList();
         model.addAttribute("ownerList", ownerList);
 
-        return "/user/admin/owner-list";
+        return "user/admin/owner-list";
     }
 
     // 입점사 상태 변경: 승인(APPROVED) 또는 정지(SUSPENSION)

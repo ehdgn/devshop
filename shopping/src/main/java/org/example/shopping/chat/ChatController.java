@@ -53,6 +53,9 @@ public class ChatController {
         return "redirect:/";
     }
 
+    // chat_tb.message 컬럼 길이. 입력칸의 maxlength 와 같다
+    private static final int MAX_MESSAGE_LENGTH = 255;
+
     // 메세지 수신
     @MessageMapping("/chat/message")
     public void receiveMessage(Map<String, Object> payload, SimpMessageHeaderAccessor accessor) {
@@ -63,7 +66,8 @@ public class ChatController {
         Object message = payload.get("message");
         Long chatRoomId = payload.get("chatRoomId") instanceof Number n ? n.longValue() : null;
 
-        if (!(message instanceof String text) || text.isBlank() || !chatRoomGuard.canAccess(sessionUser, chatRoomId)) {
+        if (!(message instanceof String text) || text.isBlank() || text.length() > MAX_MESSAGE_LENGTH
+                || !chatRoomGuard.canAccess(sessionUser, chatRoomId)) {
             log.warn("채팅 메시지 거부 chatRoomId={} userId={}", chatRoomId, sessionUser == null ? null : sessionUser.getId());
             return;
         }
