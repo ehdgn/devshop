@@ -62,7 +62,7 @@ erDiagram
 | 기술 | Java 17, Spring Boot 3.5, Spring Data JPA, Mustache(서버 렌더링), WebSocket + STOMP(1:1 상담), MySQL / H2, Toast UI 편집기 |
 | 외부 연동 | 토스페이먼츠(결제·부분 취소), 카카오 로그인, 도로명 주소 API, Gmail SMTP(이메일 인증) |
 | 팀 단계 | 4명, 6주 |
-| 개선 단계 | 혼자, PR 34개 ([#1](https://github.com/ehdgn/devshop/pull/1) ~ [#36](https://github.com/ehdgn/devshop/pull/36), 디자인 시안 2개는 닫음) |
+| 개선 단계 | 혼자, PR 35개 ([#1](https://github.com/ehdgn/devshop/pull/1) ~ [#37](https://github.com/ehdgn/devshop/pull/37), 디자인 시안 2개는 닫음) |
 | 테스트·CI | 테스트 69개 (단위 테스트 33개 + DB·웹 통합 테스트 33개 + 앱 기동 테스트 3개), PR·푸시마다 GitHub Actions로 자동 실행 |
 
 ## 내 역할
@@ -159,7 +159,7 @@ erDiagram
 </details>
 
 <details>
-<summary><b>성능</b> 4건</summary>
+<summary><b>성능</b> 5건</summary>
 
 | 문제 | 해결 | PR |
 |---|---|---|
@@ -167,6 +167,7 @@ erDiagram
 | 입점사 목록에서 입점사마다 상품 수 쿼리 | 입점사별 개수를 한 번에 집계 | [#24](https://github.com/ehdgn/devshop/pull/24) |
 | 모든 화면에서 헤더 카테고리 메뉴를 DB에서 다시 읽음 | 캐시하고 카테고리가 바뀔 때만 비움 | [#24](https://github.com/ehdgn/devshop/pull/24) |
 | 관리자 운영 현황 숫자를 목록 전체를 불러와 셈 | `count` 쿼리로 | [#23](https://github.com/ehdgn/devshop/pull/23) |
+| 모든 화면에서 쓰지 않는 스크립트까지 불러옴 | 쓰는 곳이 없는 jQuery·Bootstrap JS는 삭제, 채팅용 스크립트는 상담 화면에서만 불러옴 | [#37](https://github.com/ehdgn/devshop/pull/37) |
 
 </details>
 
