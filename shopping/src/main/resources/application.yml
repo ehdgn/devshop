@@ -5,12 +5,29 @@ spring:
       filter:
         enabled: true
   profiles:
+    # 아무것도 고르지 않으면 메모리 DB 로 뜬다: 기본값이 dev 면 실수로 실행만 해도 MySQL 테이블이 지워진다
+    #   local -> H2 (메모리)
+    #   dev   -> MySQL, 켤 때마다 테이블을 새로 만든다
+    #   prod  -> 운영 MySQL, 데이터를 지우지 않는다
     active:
-      - dev
-#      - local
+      - local
       - secret
-#        dev -> mysql
-#        local -> h2-console
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: officialdevshop@gmail.com
+    password: ${MAIL_PASSWORD}
+  servlet:
+    multipart:
+      max-file-size: 10MB       # 개별 파일 최대 크기
+      max-request-size: 10MB    # 전체 요청 최대 크기
+
+server:
+  servlet:
+    # 세션 ID 를 URL(;jsessionid=...) 에 붙이지 않는다: 첫 로그인 후 리다이렉트가 404 가 되던 원인
+    session:
+      tracking-modes: cookie
+
 file:
   upload:
     path: ${FILE_UPLOAD_PATH}
