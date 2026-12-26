@@ -4,6 +4,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.example.shopping._core.errors.exception.Exception400;
 import org.example.shopping._core.errors.exception.Exception404;
+import org.example.shopping.cart.CartService;
 import org.example.shopping.product.ProductRepository;
 import org.example.shopping.product.ProductResponse;
 import org.example.shopping.product.ProductService;
@@ -31,6 +32,7 @@ public class OwnerService {
     private final UserRoleRepository userRoleRepository;
     private final OwnerRepository ownerRepository;
     private final ProductRepository productRepository;
+    private final CartService cartService;
 
     @Transactional
     public User ownerSignUp(@Valid OwnerRequest.OwnerSignUpDTO ownerSignUpDTO) {
@@ -54,6 +56,9 @@ public class OwnerService {
                 .build();
 
         ownerRepository.save(newOwner);
+
+        // 판매자도 다른 상점의 상품을 살 수 있어 장바구니가 필요하다 (없으면 장바구니 화면이 404)
+        cartService.createCart(user);
 
         return user;
     }

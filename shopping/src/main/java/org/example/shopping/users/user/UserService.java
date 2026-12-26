@@ -12,6 +12,7 @@ import org.example.shopping._core.errors.exception.Exception404;
 import org.example.shopping._core.utils.SocialUtils;
 import org.example.shopping._core.utils.ValidationUtils;
 import org.example.shopping.cart.CartRepository;
+import org.example.shopping.cart.CartService;
 import org.example.shopping.users.User;
 import org.example.shopping.users.dto.UserRequest;
 import org.example.shopping.users.dto.UserResponse;
@@ -34,6 +35,7 @@ public class UserService {
     private final UserRoleRepository userRoleRepository;
     private final PasswordEncoder passwordEncoder;
     private final CartRepository cartRepository;
+    private final CartService cartService;
     private final EntityManager entityManager;
 
     private static final int TOP_USERS_COUNT = 3;
@@ -54,7 +56,10 @@ public class UserService {
         user.setPassword(passwordEncoder.encode(signUpDTO.getPassword()));
         UserRole userRole = new UserRole(user, RoleType.USER);
         user.setRole(userRole);
-        return userRepository.save(user);
+        userRepository.save(user);
+        // 회원과 같은 트랜잭션에서 만든다: 따로 저장하면 중간에 실패했을 때 장바구니 없는 회원이 남는다
+        cartService.createCart(user);
+        return user;
     }
 
     @Transactional
@@ -156,7 +161,9 @@ public class UserService {
 
         UserRole userRole = new UserRole(newUser, RoleType.USER);
         newUser.setRole(userRole);
-        return userRepository.save(newUser);
+        userRepository.save(newUser);
+        cartService.createCart(newUser);
+        return newUser;
     }
 
     // 일반 회원이 같은 아이디를 이미 쓰고 있으면 뒤에 무작위 문자를 붙인다

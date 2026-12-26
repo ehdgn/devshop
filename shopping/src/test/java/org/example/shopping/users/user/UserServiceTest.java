@@ -3,6 +3,7 @@ package org.example.shopping.users.user;
 import jakarta.persistence.EntityManager;
 import org.example.shopping._core.errors.exception.Exception400;
 import org.example.shopping._core.errors.exception.Exception401;
+import org.example.shopping.cart.CartService;
 import org.example.shopping.users.User;
 import org.example.shopping.users.dto.UserRequest;
 import org.example.shopping.users.dto.UserResponse;
@@ -28,6 +29,7 @@ class UserServiceTest {
     @Mock UserRepository userRepository;
     @Mock PasswordEncoder passwordEncoder;
     @Mock EntityManager entityManager;
+    @Mock CartService cartService;
     @InjectMocks UserService userService;
 
     private UserResponse.KakaoProfile profile(long kakaoId, String email) {
