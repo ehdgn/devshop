@@ -62,8 +62,8 @@ erDiagram
 | 기술 | Java 17, Spring Boot 3.5, Spring Data JPA, Mustache(서버 렌더링), WebSocket + STOMP(1:1 상담), MySQL / H2, Toast UI 편집기 |
 | 외부 연동 | 토스페이먼츠(결제·부분 취소), 카카오 로그인, 도로명 주소 API, Gmail SMTP(이메일 인증) |
 | 팀 단계 | 4명, 6주 |
-| 개선 단계 | 혼자, PR 32개 ([#1](https://github.com/ehdgn/devshop/pull/1) ~ [#34](https://github.com/ehdgn/devshop/pull/34), 디자인 시안 2개는 닫음) |
-| 테스트·CI | 테스트 64개 (단위 테스트 32개 + DB·웹 통합 테스트 31개 + 앱 기동 테스트 1개), PR·푸시마다 GitHub Actions로 자동 실행 |
+| 개선 단계 | 혼자, PR 33개 ([#1](https://github.com/ehdgn/devshop/pull/1) ~ [#35](https://github.com/ehdgn/devshop/pull/35), 디자인 시안 2개는 닫음) |
+| 테스트·CI | 테스트 66개 (단위 테스트 32개 + DB·웹 통합 테스트 31개 + 앱 기동 테스트 3개), PR·푸시마다 GitHub Actions로 자동 실행 |
 
 ## 내 역할
 
@@ -122,7 +122,7 @@ erDiagram
 </details>
 
 <details>
-<summary><b>설계·동시성</b> 11건</summary>
+<summary><b>설계·동시성</b> 12건</summary>
 
 | 문제 | 원인 | 해결 | 확인 | PR |
 |---|---|---|---|---|
@@ -137,6 +137,7 @@ erDiagram
 | 주문·상품이 늘수록 쿼리도 늘어남 (N+1) | 연관 데이터(상품, 결제, 입점사, 회원 권한)를 한 건씩 따로 조회 | fetch join과 `@EntityGraph`로 함께 조회 | 쿼리 로그로 비교: 결제 화면(상품 6개) 17번 → 3번, 주문 목록 14번 → 3번 | [#31](https://github.com/ehdgn/devshop/pull/31) |
 | 없는 방의 채팅 메시지가 저장될 수 있음 | 채팅방·메시지가 번호만 갖고 외래키가 없음 | 회원·채팅방과 연관관계로 바꿔 외래키 추가 | 없는 방 번호로 저장하면 DB가 거절하는지 테스트 | [#31](https://github.com/ehdgn/devshop/pull/31) |
 | 테스트가 가끔 실패하고 CI에서 돌릴 수 없음 | 테스트가 공용 개발 MySQL과 비밀 키를 그대로 씀 | 테스트 전용 설정(H2, 가짜 키)을 만들고 GitHub Actions로 PR·푸시마다 실행 | 비밀 키 없이 테스트 통과, GitHub에서 CI 통과 | [#26](https://github.com/ehdgn/devshop/pull/26) |
+| 운영 설정으로는 앱이 시작되지 않고, 기본 설정으로 실행하면 MySQL 테이블이 지워짐 | 운영 프로필에 메일·DB 설정이 없고, 기본 프로필이 테이블을 새로 만드는 `dev`였음 | 운영은 값을 환경 변수에서 읽고 테이블은 확인만 함(`ddl-auto: validate`), 기본은 메모리 DB를 쓰는 `local`로 변경 | 임시 MySQL 8.0에서 재시작해도 데이터가 남고, 테이블이나 DB 주소가 없으면 시작을 멈추는지 확인 | [#35](https://github.com/ehdgn/devshop/pull/35) |
 
 </details>
 
@@ -243,7 +244,13 @@ cd shopping
 - `local` 프로필은 메모리 DB(H2)를 쓰고, 시작할 때 `db/data.sql`로 데모 데이터를 넣습니다. 모의 결제(돈 없이 주문 완료)는 `local`·`dev` 프로필에서만 켜집니다.
 - 접속: http://localhost:8080
 
-**데모 계정** (비밀번호는 모두 `12341234`)
+**MySQL로 실행할 때**
+
+- 개발: `dev,secret` 프로필. `localhost:3306`의 `shopping` DB를 쓰고, **켤 때마다 테이블을 지우고 새로 만듭니다.**
+- 운영: `prod,secret` 프로필. 위 환경 변수에 더해 `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `APP_ALLOWED_ORIGINS`(상담 채팅을 허용할 사이트 주소)가 필요합니다. 데모 데이터와 모의 결제는 없습니다.
+- 운영은 테이블을 확인만 하므로, 첫 실행과 테이블·열을 추가했을 때만 `SPRING_JPA_HIBERNATE_DDL_AUTO=update`를 넣어 한 번 실행합니다. 관리자 권한은 가입한 뒤 DB에서 직접 줘야 합니다.
+
+**데모 계정** (`local`·`dev`, 비밀번호는 모두 `12341234`)
 
 | 아이디 | 역할 |
 |---|---|
