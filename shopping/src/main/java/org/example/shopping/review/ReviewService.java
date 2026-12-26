@@ -12,7 +12,6 @@ import org.example.shopping.orderItem.OrderItemStatus;
 import org.example.shopping.product.Product;
 import org.example.shopping.product.ProductRepository;
 import org.example.shopping.users.User;
-import org.example.shopping.users.user.UserRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;

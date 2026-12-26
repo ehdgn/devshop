@@ -32,12 +32,6 @@ public class CategoryService {
                 .map(CategoryResponse.ListDTO::new)
                 .toList();
     }
-    public List<CategoryResponse.ListDTO> findAllByDepth() {
-        List<Category> categories = categoryRepository.findByDepth(2);
-        return categories.stream()
-                .map(CategoryResponse.ListDTO::new)
-                .toList();
-    }
 
 
 

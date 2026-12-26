@@ -6,7 +6,6 @@ import jakarta.validation.Valid;
 import org.example.shopping._core.utils.ValidationUtils;
 import org.example.shopping._core.errors.exception.Exception400;
 import org.springframework.validation.BindingResult;
-import org.example.shopping.product.ProductService;
 import org.example.shopping.users.User;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;

@@ -20,7 +20,4 @@ public class OAuthService {
         return userService.findOrCreateKakaoUser(kakaoProfile);
     }
 
-    public void loginWithGoogle(String code) {
-        // 추후 구현 예정
-    }
 }

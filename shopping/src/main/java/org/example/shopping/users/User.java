@@ -87,10 +87,6 @@ public class User extends BaseTimeEntity {
 
 
 
-    public boolean isWriter(Long userId) {
-        return this.id.equals(userId);
-    }
-
     public void update(@Valid UserRequest.UpdateDTO updateDTO) {
         this.address = updateDTO.getAddress();
         this.nickname = updateDTO.getNickname();

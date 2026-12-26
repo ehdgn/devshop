@@ -4,7 +4,6 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.example.shopping._core.errors.exception.Exception400;
 import org.example.shopping.users.dto.UserRequest;
-import org.example.shopping.users.user.UserService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -14,7 +13,6 @@ import java.util.Map;
 @RestController
 public class UserMailController {
 
-    private final UserService userService;
     private final MailService mailService;
 
     @PostMapping("/user/email/codes")

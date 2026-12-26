@@ -4,7 +4,6 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
-import org.example.shopping._core.errors.exception.Exception400;
 import org.example.shopping.category.Category;
 import org.example.shopping.product.productEnum.ProductStatus;
 import org.example.shopping.users.owner.Owner;
@@ -67,27 +66,4 @@ public class ProductRequest {
         private ProductStatus status;
     }
 
-    // 재고 수정
-    @Data
-    public static class UpdateStockDTO {
-        private int stockQuantity;
-
-        public void validate() {
-            if (stockQuantity < 0) {
-                throw new Exception400("재고는 0보다 작을 수 없습니다.");
-            }
-        }
-    }
-
-    // 상태 변경
-    @Data
-    public static class UpdateStatusDTO {
-        private ProductStatus status;
-
-        public void validate() {
-            if (status == null) {
-                throw new Exception400("상품 상태는 필수입니다.");
-            }
-        }
-    }
 }

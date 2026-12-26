@@ -69,13 +69,6 @@ public class Payment extends BaseTimeEntity {
         this.failureMessage = null;
     }
 
-    // 결제 실패 처리
-    public void payFailed(String code, String message) {
-        this.status = PaymentStatus.FAILED;
-        this.failureCode = code;
-        this.failureMessage = message;
-    }
-
     // 환불 처리: 누적 환불액이 결제액에 닿으면 전액 환불
     public void refund(Long refundAmount) {
         this.refundedAmount += refundAmount;

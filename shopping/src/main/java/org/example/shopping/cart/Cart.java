@@ -48,10 +48,6 @@ public class Cart {
         cartItems.remove(cartItem);
     }
 
-    public void clearItems() {
-        this.cartItems.clear();
-    }
-
     public void toggleItem(Long cartItemId) {
         CartItem cartItem = this.cartItems.stream()
                 .filter(ci -> ci.getId().equals(cartItemId))

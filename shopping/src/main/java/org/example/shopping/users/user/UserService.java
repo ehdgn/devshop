@@ -10,7 +10,6 @@ import org.example.shopping._core.errors.exception.Exception401;
 import org.example.shopping._core.errors.exception.Exception403;
 import org.example.shopping._core.errors.exception.Exception404;
 import org.example.shopping._core.utils.SocialUtils;
-import org.example.shopping._core.utils.ValidationUtils;
 import org.example.shopping.cart.CartRepository;
 import org.example.shopping.cart.CartService;
 import org.example.shopping.users.User;
@@ -18,7 +17,6 @@ import org.example.shopping.users.dto.UserRequest;
 import org.example.shopping.users.dto.UserResponse;
 import org.example.shopping.users.enums.OAuthProvider;
 import org.example.shopping.users.enums.RoleType;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -32,7 +30,6 @@ import java.util.UUID;
 @Transactional(readOnly = true)
 public class UserService {
     private final UserRepository userRepository;
-    private final UserRoleRepository userRoleRepository;
     private final PasswordEncoder passwordEncoder;
     private final CartRepository cartRepository;
     private final CartService cartService;
@@ -175,11 +172,6 @@ public class UserService {
         return username;
     }
 
-
-    // 회원정보 조회
-
-    // 로그인용 사용자 조회
-
     // 유저 전체 조회(권한 포함)
     public List<UserResponse.UserList> userList () {
         List<User> userList = userRepository.findAll();
@@ -210,8 +202,4 @@ public class UserService {
         cartRepository.deleteByUserId(user.getId());
         userRepository.deleteUserById(user.getId());
     }
-
-
-
-    // 유저 권한 회수
 }

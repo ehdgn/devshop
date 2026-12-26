@@ -10,10 +10,6 @@ import java.util.Optional;
 public interface ReviewRepository extends JpaRepository<Review, Long> {
 
 
-    // 리뷰 작성자 포함 리스트 조회
-    @Query("SELECT r FROM Review r JOIN FETCH r.user u LEFT JOIN FETCH u.role ORDER BY r.createdAt DESC")
-    List<Review> findAllWithUserOrderByCreatedAtDesc();
-
     @Query("SELECT r FROM Review r JOIN FETCH r.user u LEFT JOIN FETCH u.role WHERE r.id = :id")
     Optional<Review> findByIdWithUser(@Param("id") Long id);
 

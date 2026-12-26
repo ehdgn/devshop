@@ -1,7 +1,6 @@
 package org.example.shopping.users.owner;
 
 import jakarta.servlet.http.HttpSession;
-import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.example.shopping._core.utils.ValidationGroups;
 import org.example.shopping._core.utils.ValidationUtils;
@@ -11,9 +10,7 @@ import org.example.shopping.product.ProductResponse;
 import org.example.shopping.product.ProductService;
 import org.example.shopping.product.productEnum.ProductStatus;
 import org.example.shopping.users.User;
-import org.example.shopping.users.dto.UserRequest;
 import org.example.shopping.users.owner.dto.OwnerRequest;
-import org.example.shopping.users.user.UserService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.annotation.Validated;
@@ -26,7 +23,6 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class OwnerController {
 
-    private final UserService userService;
     private final OwnerService ownerService;
     private final ProductService productService;
     private final MailService mailService;
