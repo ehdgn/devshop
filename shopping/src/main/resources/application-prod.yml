@@ -1,18 +1,24 @@
+# 운영 설정. 실행: SPRING_PROFILES_ACTIVE=prod,secret
+# 값이 빠지면 시작되지 않게 기본값을 두지 않는다 (엉뚱한 DB 로 조용히 뜨는 것보다 낫다)
 spring:
-  mustache:
-    suffix: .mustache
-    prefix: classpath:/templates/
-    charset: UTF-8
-    servlet:
-      cache: false
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+  jpa:
+    hibernate:
+      # 테이블이 코드와 맞는지 확인만 하고 바꾸지 않는다.
+      # 첫 배포나 테이블이 늘었을 때만 SPRING_JPA_HIBERNATE_DDL_AUTO=update 로 한 번 실행한다
+      ddl-auto: validate
+  # 데모 계정·상품(data.sql)을 넣지 않는다
+  sql:
+    init:
+      mode: never
 
-  h2:
-    console:
-      enabled: false
-
-server:
-  port: 8080
+# 상담 채팅(WebSocket)을 허용할 사이트 주소. 예: https://shop.example.com
+app:
+  allowed-origins: ${APP_ALLOWED_ORIGINS}
 
 logging:
   level:
-    org.springframework.web: DEBUG
+    org.example.shopping: info
