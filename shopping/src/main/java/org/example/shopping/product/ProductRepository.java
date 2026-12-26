@@ -68,7 +68,7 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
 
     // 손님에게 보이는 카테고리 상품: 승인된 입점사의 판매중 상품만, 카드에 쓰는 카테고리·입점사를 한 번에 가져온다
     @Query("SELECT p FROM Product p JOIN FETCH p.category c JOIN FETCH p.owner o " +
-            "WHERE p.status = :status AND c.id = :categoryId AND o.status = :ownerStatus ORDER BY p.createdAt DESC")
+            "WHERE p.status = :status AND p.stockQuantity > 0 AND c.id = :categoryId AND o.status = :ownerStatus ORDER BY p.createdAt DESC")
     List<Product> findOnSaleByCategory(@Param("status") ProductStatus status,
                                        @Param("categoryId") Long categoryId,
                                        @Param("ownerStatus") OwnerStatus ownerStatus);
@@ -83,14 +83,11 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     @EntityGraph(attributePaths = {"category", "owner"})
     List<Product> findByOwnerId(Long ownerId);
 
-    @Query("SELECT p FROM Product p JOIN FETCH p.owner LEFT JOIN FETCH p.category WHERE p.status = :status AND p.owner.id = :id")
-    List<Product> findByStatusWithUser(@Param("status") ProductStatus status, @Param("id") Long ownerId);
-
 
     // 손님에게 보이는 전체 상품: 승인된 입점사의 판매중 상품만 (정지·승인 대기 입점사 상품은 숨긴다)
     // 등록 시각이 같으면 id 순: 개수를 제한해도 홈과 같은 상품이 나오게 순서를 고정한다
     @Query("SELECT p FROM Product p JOIN FETCH p.category JOIN FETCH p.owner o " +
-            "WHERE p.status = :status AND o.status = :ownerStatus ORDER BY p.createdAt DESC, p.id")
+            "WHERE p.status = :status AND p.stockQuantity > 0 AND o.status = :ownerStatus ORDER BY p.createdAt DESC, p.id")
     List<Product> findOnSale(@Param("status") ProductStatus status, @Param("ownerStatus") OwnerStatus ownerStatus, Limit limit);
 
 

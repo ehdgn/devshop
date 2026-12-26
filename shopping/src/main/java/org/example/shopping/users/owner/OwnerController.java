@@ -75,9 +75,9 @@ public class OwnerController {
 
         long totalCount = allProducts.size();
 
-        long  activeCount = productService.findByStatus(ProductStatus.ACTIVE, sessionUser.getId()).size();
+        long activeCount = allProducts.stream().filter(p -> p.getStatus().equals(ProductStatus.ACTIVE.name())).count();
 
-        long soldOutCount = productService.findByStatus(ProductStatus.SOLD_OUT, sessionUser.getId()).size();
+        long soldOutCount = allProducts.stream().filter(ProductResponse.ListDTO::isSoldOut).count();
 
         List<ProductResponse.ListDTO> recentProducts =  allProducts.stream().limit(5).collect(Collectors.toList());
 

@@ -13,7 +13,6 @@ import org.example.shopping.users.enums.RoleType;
 import org.example.shopping.users.user.Address;
 import org.example.shopping.users.user.UserRole;
 import org.hibernate.annotations.ColumnDefault;
-import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.LocalDate;
 
@@ -26,6 +25,8 @@ public class User extends BaseTimeEntity {
     private Long id;
 
 
+    // 동시에 가입하면 서비스의 중복 확인을 둘 다 통과하므로 DB 가 마지막으로 막는다
+    @Column(unique = true)
     private String username;
 
 
@@ -46,7 +47,6 @@ public class User extends BaseTimeEntity {
     @Enumerated(EnumType.STRING)
     private Gender gender;
 
-    @CreationTimestamp
     private LocalDate birthday;
 
     @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER, mappedBy = "user")

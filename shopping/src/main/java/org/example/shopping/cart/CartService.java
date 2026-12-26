@@ -63,7 +63,6 @@ public class CartService {
         if (existingItem.isPresent()) {
             CartItem item = existingItem.get();
             item.updateQuantity(item.getQuantity() + addDTO.getQuantity());
-            item.updateTotalPrice();
 
         } else {
             CartItem newItem = CartItem.builder()
@@ -73,8 +72,6 @@ public class CartService {
                     .build();
             cartEntity.addItem(newItem);
         }
-
-        cartEntity.updateAmount();
     }
 
 
@@ -86,7 +83,6 @@ public class CartService {
                 .orElseThrow(() -> new Exception404("장바구니를 찾을 수 없습니다."));
 
         cartEntity.removeCheckedItem();
-        cartEntity.updateAmount();
     }
 
     // 아이템 개별 삭제
@@ -96,7 +92,6 @@ public class CartService {
                 .orElseThrow(() -> new Exception404("장바구니를 찾을 수 없습니다."));
 
         cartEntity.removeItem(cartItemId);
-        cartEntity.updateAmount();
     }
 
     // 아이템 선택
@@ -107,7 +102,6 @@ public class CartService {
                 .orElseThrow(() -> new Exception404("장바구니를 찾을 수 없습니다."));
 
         cartEntity.toggleItem(cartItemId);
-        cartEntity.updateAmount();
 
         return new CartResponse.AmountDTO(cartEntity.getAmount());
     }
@@ -123,8 +117,6 @@ public class CartService {
                 cartItem -> cartItem.setIsChecked(newState)
         );
 
-        cartEntity.updateAmount();
-
         return new CartResponse.ToggleAllChecksDTO(newState, cartEntity.getAmount());
     }
 
@@ -137,8 +129,6 @@ public class CartService {
         CartItem cartItem = cartEntity.getCartItem(cartItemId);
 
         cartItem.updateQuantity(cartItem.getQuantity() + updateOptionDTO.getQuantity());
-        cartItem.updateTotalPrice();
-        cartEntity.updateAmount();
 
         Integer newQuantity = cartItem.getQuantity();
         Long newTotalPrice = cartItem.getTotalPrice();
