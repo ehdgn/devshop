@@ -1,7 +1,10 @@
 package org.example.shopping.users.user;
 
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.LockModeType;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.example.shopping._core.errors.exception.Exception400;
 import org.example.shopping._core.errors.exception.Exception401;
 import org.example.shopping._core.errors.exception.Exception403;
@@ -22,6 +25,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.UUID;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
@@ -30,6 +34,7 @@ public class UserService {
     private final UserRoleRepository userRoleRepository;
     private final PasswordEncoder passwordEncoder;
     private final CartRepository cartRepository;
+    private final EntityManager entityManager;
 
     private static final int TOP_USERS_COUNT = 3;
 
@@ -57,7 +62,8 @@ public class UserService {
         return userRepository.findByUsername(username).isPresent();
     }
 
-    @Transactional
+    // 로그인 실패를 예외로 알리지만 틀린 횟수는 저장돼야 하므로 되돌리지 않는다
+    @Transactional(noRollbackFor = Exception401.class)
     public User login(@Valid UserRequest.LoginDTO loginDTO) {
         User userEntity = userRepository
                 .findByUsername(loginDTO.getUsername())
@@ -68,11 +74,29 @@ public class UserService {
         }
 
         // 비밀번호 검증
-        if (!passwordEncoder.matches(loginDTO.getPassword(), userEntity.getPassword())) {
+        if (!passwordMatches(userEntity, loginDTO.getPassword())) {
             throw new Exception401("아이디 또는 비밀번호가 일치하지 않습니다.");
         }
 
         return userEntity;
+    }
+
+    // 비밀번호를 확인하는 곳은 모두 여기를 거친다: 한 곳이라도 횟수를 세지 않으면 그쪽으로 계속 맞혀 볼 수 있다
+    private boolean passwordMatches(User user, String rawPassword) {
+        // 동시에 여러 번 시도하면 횟수를 서로 덮어쓰므로, 잠그고 최신 값을 다시 읽는다
+        entityManager.refresh(user, LockModeType.PESSIMISTIC_WRITE);
+        if (user.isLocked()) {
+            throw new Exception400("비밀번호를 여러 번 틀려 잠시 잠겼습니다. 5분 뒤에 다시 시도해 주세요.");
+        }
+        if (passwordEncoder.matches(rawPassword, user.getPassword())) {
+            user.passwordMatched();
+            return true;
+        }
+        user.passwordFailed();
+        if (user.isLocked()) {
+            log.warn("비밀번호를 여러 번 틀려 잠금 userId={}", user.getId());
+        }
+        return false;
     }
 
     public User userUpdateView(Long userSessionId) {
@@ -80,12 +104,24 @@ public class UserService {
                 .orElseThrow(() -> new Exception404("사용자를 못찾아요"));
     }
 
-    @Transactional
+    @Transactional(noRollbackFor = Exception400.class) // 틀린 횟수를 저장한다
     public User userUpdate(@Valid UserRequest.UpdateDTO updateDTO, Long userId) {
         User userEntity = userRepository
                 .findById(userId).orElseThrow(() -> new Exception404("사용자를 찾지 못하겠어요"));
 
-        updateDTO.setPassword(passwordEncoder.encode(updateDTO.getPassword()));
+        if (userEntity.isLocal()) {
+            String currentPassword = updateDTO.getCurrentPassword();
+            if (currentPassword == null || currentPassword.isBlank()) {
+                throw new Exception400("현재 비밀번호를 입력해 주세요.");
+            }
+            if (!passwordMatches(userEntity, currentPassword)) {
+                throw new Exception400("현재 비밀번호가 일치하지 않습니다.");
+            }
+            String newPassword = updateDTO.getNewPassword();
+            if (newPassword != null && !newPassword.isEmpty()) {
+                userEntity.setPassword(passwordEncoder.encode(newPassword));
+            }
+        }
         userEntity.update(updateDTO);
 
         return userEntity;

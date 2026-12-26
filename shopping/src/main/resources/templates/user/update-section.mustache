@@ -16,14 +16,21 @@
             {{> user/address-form }}
         </div>
     </section>
+    {{#sessionUser.isLocal}}
     <section class="fs">
-        <header><h2>비밀번호 <em class="req-star">*</em></h2><p>저장하려면 지금 비밀번호를 입력해 주세요. 새 비밀번호를 적으면 그 비밀번호로 바뀌어요.</p></header>
+        <header><h2>비밀번호</h2><p>저장하려면 현재 비밀번호를 입력해 주세요. 새 비밀번호는 바꿀 때만 적으면 돼요.</p></header>
         <div class="fs-body">
-            {{! 저장된 비밀번호(암호화된 값)를 화면에 넣으면 그대로 다시 암호화돼 로그인이 안 된다. 매번 직접 입력받는다. }}
-            <input type="password" name="password" required minlength="6" maxlength="16" autocomplete="new-password"
-                   placeholder="6~16자" aria-label="비밀번호">
+            <label class="mp-field">
+                <span>현재 비밀번호 <em class="req-star">*</em></span>
+                <input type="password" name="currentPassword" required autocomplete="current-password">
+            </label>
+            <label class="mp-field">
+                <span>새 비밀번호</span>
+                <input type="password" name="newPassword" minlength="6" maxlength="16" autocomplete="new-password" placeholder="6~16자">
+            </label>
         </div>
     </section>
+    {{/sessionUser.isLocal}}
     <div class="fs-actions">
         <button type="submit" class="btn-buy">저장</button>
     </div>

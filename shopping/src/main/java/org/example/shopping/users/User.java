@@ -15,6 +15,7 @@ import org.example.shopping.users.user.UserRole;
 import org.hibernate.annotations.ColumnDefault;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "user_tb")
@@ -60,6 +61,15 @@ public class User extends BaseTimeEntity {
     @Column(unique = true)
     private String providerId;
 
+    private static final int MAX_LOGIN_FAILURES = 5;
+    private static final int LOCK_MINUTES = 5;
+
+    // 연속으로 비밀번호를 틀린 횟수. 서버를 늘리거나 다시 켜도 유지되게 DB 에 둔다
+    @Column(nullable = false) @ColumnDefault("0")
+    private int loginFailCount;
+
+    private LocalDateTime lockedUntil;
+
     @Builder
     public User(Long id, String username, String password, String nickname, String  email, Address address, String phoneNumber, Gender gender, LocalDate birthday, OAuthProvider provider, String providerId) {
         this.providerId = providerId;
@@ -82,10 +92,31 @@ public class User extends BaseTimeEntity {
     }
 
     public void update(@Valid UserRequest.UpdateDTO updateDTO) {
-        this.password = updateDTO.getPassword();
         this.address = updateDTO.getAddress();
         this.nickname = updateDTO.getNickname();
         this.gender = updateDTO.getGender();
+    }
+
+    public boolean isLocked() {
+        return this.lockedUntil != null && this.lockedUntil.isAfter(LocalDateTime.now());
+    }
+
+    public void passwordFailed() {
+        this.loginFailCount++;
+        if (this.loginFailCount >= MAX_LOGIN_FAILURES) {
+            this.lockedUntil = LocalDateTime.now().plusMinutes(LOCK_MINUTES);
+            this.loginFailCount = 0; // 잠금이 풀리면 다시 처음부터 센다
+        }
+    }
+
+    public void passwordMatched() {
+        this.loginFailCount = 0;
+        this.lockedUntil = null;
+    }
+
+    // 소셜 회원은 비밀번호가 무작위 값이라 본인도 모른다
+    public boolean isLocal() {
+        return this.provider == OAuthProvider.LOCAL;
     }
 
     public boolean isMale() {

@@ -69,9 +69,12 @@ public class UserRequest {
 
     @Data
     public static class UpdateDTO {
-        @NotBlank(message = "기존 비밀번호 또는 새 비밀번호를 입력해주세요.", groups = ValidationGroups.NotEmptyGroup.class)
-        @Size(min = 6, max = 16, message = "비밀번호는 6에서 16자 사이여야합니다.", groups = ValidationGroups.PatternCheckGroup.class)
-        private String password;
+        // 소셜 회원은 비밀번호가 없어 비어 올 수 있다. 일반 회원의 필수 여부는 서비스에서 확인한다
+        private String currentPassword;
+
+        // 바꾸지 않으면 비워 둔다
+        @Pattern(regexp = "^$|^.{6,16}$", message = "새 비밀번호는 6에서 16자 사이여야합니다.", groups = ValidationGroups.PatternCheckGroup.class)
+        private String newPassword;
 
         @NotBlank(message = "변경할 닉네임을 입력해주세요.", groups = ValidationGroups.NotEmptyGroup.class)
         @Size(min = 2, max = 6, message = "닉네임은 2에서 6자 사이여야합니다.", groups = ValidationGroups.PatternCheckGroup.class)
