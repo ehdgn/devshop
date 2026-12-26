@@ -62,8 +62,8 @@ erDiagram
 | 기술 | Java 17, Spring Boot 3.5, Spring Data JPA, Mustache(서버 렌더링), WebSocket + STOMP(1:1 상담), MySQL / H2, Toast UI 편집기 |
 | 외부 연동 | 토스페이먼츠(결제·부분 취소), 카카오 로그인, 도로명 주소 API, Gmail SMTP(이메일 인증) |
 | 팀 단계 | 4명, 6주 |
-| 개선 단계 | 혼자, PR 33개 ([#1](https://github.com/ehdgn/devshop/pull/1) ~ [#35](https://github.com/ehdgn/devshop/pull/35), 디자인 시안 2개는 닫음) |
-| 테스트·CI | 테스트 66개 (단위 테스트 32개 + DB·웹 통합 테스트 31개 + 앱 기동 테스트 3개), PR·푸시마다 GitHub Actions로 자동 실행 |
+| 개선 단계 | 혼자, PR 34개 ([#1](https://github.com/ehdgn/devshop/pull/1) ~ [#36](https://github.com/ehdgn/devshop/pull/36), 디자인 시안 2개는 닫음) |
+| 테스트·CI | 테스트 69개 (단위 테스트 33개 + DB·웹 통합 테스트 33개 + 앱 기동 테스트 3개), PR·푸시마다 GitHub Actions로 자동 실행 |
 
 ## 내 역할
 
@@ -122,7 +122,7 @@ erDiagram
 </details>
 
 <details>
-<summary><b>설계·동시성</b> 12건</summary>
+<summary><b>설계·동시성</b> 13건</summary>
 
 | 문제 | 원인 | 해결 | 확인 | PR |
 |---|---|---|---|---|
@@ -136,13 +136,14 @@ erDiagram
 | 환불 결과를 기다리는 동안 DB 트랜잭션이 열려 있고, 그사이 같은 상품이 또 환불되거나 구매 확정될 수 있음 | 결제사 HTTP 호출이 트랜잭션 안에 있고, 상태 확인과 변경이 따로 일어남 | `환불 처리 중` 상태를 조건부 UPDATE로 먼저 커밋 → 결제사 취소(트랜잭션 밖) → 결과 저장. 응답을 못 받으면 이미 환불됐을 수 있어 다시 환불하지 못하게 막아 둠 | 결제사 응답을 기다리는 중에 온 환불·구매 확정이 거절되고, 한 결제의 두 상품을 동시에 환불해도 금액이 맞는지 DB 테스트 | [#31](https://github.com/ehdgn/devshop/pull/31) |
 | 주문·상품이 늘수록 쿼리도 늘어남 (N+1) | 연관 데이터(상품, 결제, 입점사, 회원 권한)를 한 건씩 따로 조회 | fetch join과 `@EntityGraph`로 함께 조회 | 쿼리 로그로 비교: 결제 화면(상품 6개) 17번 → 3번, 주문 목록 14번 → 3번 | [#31](https://github.com/ehdgn/devshop/pull/31) |
 | 없는 방의 채팅 메시지가 저장될 수 있음 | 채팅방·메시지가 번호만 갖고 외래키가 없음 | 회원·채팅방과 연관관계로 바꿔 외래키 추가 | 없는 방 번호로 저장하면 DB가 거절하는지 테스트 | [#31](https://github.com/ehdgn/devshop/pull/31) |
+| 가입 도중 실패하면 장바구니 없는 회원이 남아 장바구니 화면이 404 | 회원 저장과 장바구니 생성이 서로 다른 트랜잭션 | 일반·판매자·카카오 가입 모두 한 트랜잭션에서 함께 저장 | 장바구니 저장이 실패하면 회원도 남지 않는지 세 가지 가입을 DB 테스트 (예전 코드에서는 실패) | [#36](https://github.com/ehdgn/devshop/pull/36) |
 | 테스트가 가끔 실패하고 CI에서 돌릴 수 없음 | 테스트가 공용 개발 MySQL과 비밀 키를 그대로 씀 | 테스트 전용 설정(H2, 가짜 키)을 만들고 GitHub Actions로 PR·푸시마다 실행 | 비밀 키 없이 테스트 통과, GitHub에서 CI 통과 | [#26](https://github.com/ehdgn/devshop/pull/26) |
 | 운영 설정으로는 앱이 시작되지 않고, 기본 설정으로 실행하면 MySQL 테이블이 지워짐 | 운영 프로필에 메일·DB 설정이 없고, 기본 프로필이 테이블을 새로 만드는 `dev`였음 | 운영은 값을 환경 변수에서 읽고 테이블은 확인만 함(`ddl-auto: validate`), 기본은 메모리 DB를 쓰는 `local`로 변경 | 임시 MySQL 8.0에서 재시작해도 데이터가 남고, 테이블이나 DB 주소가 없으면 시작을 멈추는지 확인 | [#35](https://github.com/ehdgn/devshop/pull/35) |
 
 </details>
 
 <details>
-<summary><b>기능 오류</b> 7건</summary>
+<summary><b>기능 오류</b> 8건</summary>
 
 | 문제 | 원인 | 해결 | PR |
 |---|---|---|---|
@@ -152,6 +153,7 @@ erDiagram
 | 이름이 빈 카테고리와 재고가 음수인 상품이 저장되고, 값을 빼고 보내면 500 오류 | 검사 규칙이 없거나, 있어도 컨트롤러에 `@Valid`가 없어 실행되지 않음 | 규칙을 채우고 `@Valid` 적용, 실패는 400으로 응답 | [#31](https://github.com/ehdgn/devshop/pull/31) |
 | 오류 응답의 모양이 상황마다 다르고, 일부 오류는 로그에 남지 않음 | 오류 코드가 없고, 주소가 없거나 값이 빠진 요청은 스프링 기본 응답이 나감 | JSON 응답을 `{"error": {"code", "message", "details"}}` 하나로 통일, 코드는 enum 한 곳에서 관리, 빠진 예외 로그 추가 | [#31](https://github.com/ehdgn/devshop/pull/31) |
 | 사지 않은 상품에 리뷰를 여러 번 작성 | 구매 여부·중복 확인 없음 | 구매(환불 제외)한 상품에만, 상품당 한 번 | [#24](https://github.com/ehdgn/devshop/pull/24) |
+| 주문번호만 보면 주문 시각을 잘못 읽게 됨 (14시 37분 05초가 `1405`) | 날짜 형식에 '분'이 빠짐 (`yyyyMMddHHss`) | `yyyyMMddHHmmss`로 수정 | [#36](https://github.com/ehdgn/devshop/pull/36) |
 | 주소에 `&`·따옴표가 있으면 `&amp;` 로 보이고 저장할 때마다 바뀜 | 저장된 값을 JS 문자열에 넣어 다시 채움 | 입력칸 `value` 속성으로 채움 | [#24](https://github.com/ehdgn/devshop/pull/24) |
 
 </details>
