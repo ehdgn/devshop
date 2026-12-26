@@ -7,7 +7,6 @@ import lombok.RequiredArgsConstructor;
 import org.example.shopping._core.errors.exception.Exception400;
 import org.example.shopping._core.utils.ValidationGroups;
 import org.example.shopping._core.utils.ValidationUtils;
-import org.example.shopping.cart.CartService;
 import org.example.shopping.users.OAuthService;
 import org.example.shopping.users.User;
 import org.example.shopping.users.dto.UserRequest;
@@ -31,7 +30,6 @@ import java.net.URLEncoder;
 public class UserController {
 
     private final UserService userService;
-    private final CartService cartService;
     private final OAuthService oAuthService;
     private final ValidationUtils validationUtils;
     private final org.example.shopping.users.MailService mailService;
@@ -96,9 +94,7 @@ public class UserController {
         validationUtils.validationChecker(bindingResult);
         mailService.requireVerified(signUpDTO.getEmail());
 
-        User user = userService.signUp(signUpDTO);
-
-        cartService.createCart(user);
+        userService.signUp(signUpDTO);
 
         return "redirect:/user/login";
     }

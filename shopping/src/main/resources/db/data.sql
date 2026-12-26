@@ -16,7 +16,7 @@ INSERT INTO user_owner_tb (id, user_id, name, status) VALUES
     (1, 2, '키보드연구소', 'APPROVED'),
     (2, 4, '데스크하우스', 'APPROVED');
 
-INSERT INTO cart_tb (user_id) VALUES (1), (2), (3);
+INSERT INTO cart_tb (user_id) VALUES (1), (2), (3), (4);
 
 
 -- 카테고리: 개발자 책상 위 물건 4가지 (하위 카테고리 없음)
