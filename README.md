@@ -62,8 +62,8 @@ erDiagram
 | 기술 | Java 17, Spring Boot 3.5, Spring Data JPA, Mustache(서버 렌더링), WebSocket + STOMP(1:1 상담), MySQL / H2, Toast UI 편집기 |
 | 외부 연동 | 토스페이먼츠(결제·부분 취소), 카카오 로그인, 도로명 주소 API, Gmail SMTP(이메일 인증) |
 | 팀 단계 | 4명, 6주 |
-| 개선 단계 | 혼자, PR 30개 ([#1](https://github.com/ehdgn/devshop/pull/1) ~ [#32](https://github.com/ehdgn/devshop/pull/32), 디자인 시안 2개는 닫음) |
-| 테스트·CI | 테스트 52개 (단위 테스트 32개 + DB·웹 통합 테스트 19개 + 앱 기동 테스트 1개), PR·푸시마다 GitHub Actions로 자동 실행 |
+| 개선 단계 | 혼자, PR 31개 ([#1](https://github.com/ehdgn/devshop/pull/1) ~ [#33](https://github.com/ehdgn/devshop/pull/33), 디자인 시안 2개는 닫음) |
+| 테스트·CI | 테스트 58개 (단위 테스트 32개 + DB·웹 통합 테스트 25개 + 앱 기동 테스트 1개), PR·푸시마다 GitHub Actions로 자동 실행 |
 
 ## 내 역할
 
@@ -109,7 +109,7 @@ erDiagram
 | 결제 금액을 바꿔 보내면 그 금액으로 결제됨 | 브라우저가 보낸 금액을 그대로 승인 요청 | 승인 전에 서버가 계산한 장바구니 합계와 비교 | 금액 조작 시 결제사 승인 요청 자체가 없음을 테스트로 확인 | [#1](https://github.com/ehdgn/devshop/pull/1) |
 | 업로드 폴더 밖에 파일 저장, `.html` 파일을 이미지로 위장해 스크립트 실행 | 원래 파일명을 그대로 쓰고, 브라우저가 보낸 Content-Type만 믿음 | `UUID.확장자`로만 저장, 확장자와 Content-Type 모두 확인, 경로가 폴더 밖이면 거부 | `../../evil.png`, 위장 `.html` 업로드 테스트 | [#5](https://github.com/ehdgn/devshop/pull/5) |
 | 카카오 로그인으로 다른 사람 계정에 들어감 | `닉네임_회원번호` 아이디로 기존 회원을 찾고, 모든 카카오 회원 비밀번호가 같은 값 | 카카오 회원번호(provider_id)로 찾고, 비밀번호는 무작위 해시 | 같은 아이디가 먼저 있어도 새 계정이 생기는지 테스트 | [#6](https://github.com/ehdgn/devshop/pull/6) |
-| 방 번호만 알면 남의 상담을 엿보고 메시지 전송 | WebSocket 구독·전송에 권한 확인이 없음 | 방 주인과 관리자만 구독·전송 허용 | 다른 방 구독 시 오류, 메시지 저장 안 됨 확인 | [#7](https://github.com/ehdgn/devshop/pull/7) |
+| 방 번호만 알면 남의 상담을 엿보고 메시지 전송 | WebSocket 구독·전송에 권한 확인이 없었음. 막은 뒤에도 `/sub/**` 같은 패턴 구독이나 `/sub`로 직접 전송하면 우회됐음 | 방 주인과 관리자만 구독·전송 허용, 정해진 주소 외에는 모두 거절 | 실제 WebSocket으로 접속해 우회 구독·전송이 막히고 정상 대화는 되는지 테스트 | [#7](https://github.com/ehdgn/devshop/pull/7), [#33](https://github.com/ehdgn/devshop/pull/33) |
 | 판매자가 상품 설명에 넣은 스크립트가 구매자·관리자 화면에서 실행 | 편집기 HTML을 이스케이프 없이 출력 | 저장할 때 jsoup으로 서식 태그만 남김 | `<script>`, `onerror` 등이 제거되는지 테스트 | [#8](https://github.com/ehdgn/devshop/pull/8) |
 | 이메일 인증 없이 아무 이메일로 가입 | "인증 완료" 표시가 브라우저에만 있었음 | 인증 결과를 서버 세션에 남겨 가입 때 확인, 5번 틀리면 번호 폐기 | 인증 없이 가입 요청 시 400 | [#24](https://github.com/ehdgn/devshop/pull/24) |
 | 돈 없이 주문이 완료됨 | 테스트용 모의 결제가 모든 환경에서 열려 있었음. 막은 뒤에도 토스 승인 주소에 `method=MOCK`을 넣으면 우회됐음 | 설정으로 켠 개발 환경에서만 허용하고, 승인 주소는 토스 결제만 받음 | 모의 결제를 끈 환경에서 우회 주문을 재현한 뒤, 거절되고 재고가 그대로인지 확인 | [#24](https://github.com/ehdgn/devshop/pull/24), [#31](https://github.com/ehdgn/devshop/pull/31) |
