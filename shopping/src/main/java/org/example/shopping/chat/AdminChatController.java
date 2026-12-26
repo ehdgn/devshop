@@ -23,7 +23,7 @@ public class AdminChatController {
 
         model.addAttribute("chatRoomList", chatRoomList);
 
-        return "/chat/list";
+        return "chat/list";
     }
 
     @GetMapping("/admin/chats/{chatRoomId}")
@@ -52,6 +52,6 @@ public class AdminChatController {
         model.addAttribute("chatRoomId", chatRoomId);
         model.addAttribute("myRole", myRole);
 
-        return "/chat/index";
+        return "chat/index";
     }
 }
