@@ -27,6 +27,10 @@ public class WebMvcConfig implements WebMvcConfigurer {
 
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
+        // 맨 앞: 삭제된 회원의 세션을 끊은 다음에 로그인·권한을 검사해야 한다
+        registry.addInterceptor(sessionInterceptor)
+                .addPathPatterns("/**");
+
         registry.addInterceptor(categoryInterceptor)
                 .addPathPatterns("/**")
                 .excludePathPatterns("/css/**", "/js/**", "/img/**");
@@ -40,8 +44,6 @@ public class WebMvcConfig implements WebMvcConfigurer {
                         "/products/{productId}", "/products/{productId}/reviews", "/products/{productId}/statistics"
                 );
 
-        registry.addInterceptor(sessionInterceptor)
-                .addPathPatterns("/**");
         registry.addInterceptor(adminInterceptor)
                 .addPathPatterns("/admin/**")
                 .excludePathPatterns("/admin/products/**");

@@ -6,7 +6,9 @@ import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import org.example.shopping.cartItem.CartItemRepository;
 import org.example.shopping.users.User;
+import org.example.shopping.users.user.UserRepository;
 import org.springframework.stereotype.Component;
+import org.springframework.web.method.HandlerMethod;
 import org.springframework.web.servlet.HandlerInterceptor;
 import org.springframework.web.servlet.ModelAndView;
 
@@ -15,6 +17,21 @@ import org.springframework.web.servlet.ModelAndView;
 public class SessionInterceptor implements HandlerInterceptor {
 
     private final CartItemRepository cartItemRepository;
+    private final UserRepository userRepository;
+
+    // 세션에는 로그인할 때의 회원 정보가 남아 있어, 삭제된 회원도 계속 로그인된 것으로 보였다
+    @Override
+    public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
+        HttpSession session = request.getSession(false);
+        if (session == null || !(handler instanceof HandlerMethod)) { // CSS·이미지 요청마다 DB 를 조회하지 않게
+            return true;
+        }
+        User sessionUser = (User) session.getAttribute("sessionUser");
+        if (sessionUser != null && !userRepository.existsById(sessionUser.getId())) {
+            session.invalidate();
+        }
+        return true;
+    }
 
     @Override
     public void postHandle(HttpServletRequest request, HttpServletResponse response, Object handler, ModelAndView modelAndView) throws Exception {

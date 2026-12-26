@@ -8,7 +8,6 @@ import org.example.shopping.product.ProductRepository;
 import org.example.shopping.product.ProductResponse;
 import org.example.shopping.product.ProductService;
 import org.example.shopping.users.User;
-import org.example.shopping.users.dto.UserRequest;
 import org.example.shopping.users.enums.OwnerStatus;
 import org.example.shopping.users.enums.RoleType;
 import org.example.shopping.users.owner.dto.OwnerRequest;
@@ -32,23 +31,6 @@ public class OwnerService {
     private final UserRoleRepository userRoleRepository;
     private final OwnerRepository ownerRepository;
     private final ProductRepository productRepository;
-
-    public User login(UserRequest.@Valid LoginDTO loginDTO) {
-        User userEntity = userRepository
-                .findByUsername(loginDTO.getUsername())
-                .orElse(null);
-
-        if (userEntity == null) {
-            throw new Exception400("아이디 또는 비밀번호가 일치하지 않습니다.");
-        }
-
-        // 비밀번호 검증
-        if (!passwordEncoder.matches(loginDTO.getPassword(), userEntity.getPassword())) {
-            throw new Exception400("아이디 또는 비밀번호가 일치하지 않습니다.");
-        }
-
-        return userEntity;
-    }
 
     @Transactional
     public User ownerSignUp(@Valid OwnerRequest.OwnerSignUpDTO ownerSignUpDTO) {
