@@ -7,7 +7,6 @@ import org.example.shopping._core.errors.exception.Exception404;
 import org.example.shopping.cart.CartService;
 import org.example.shopping.product.ProductRepository;
 import org.example.shopping.product.ProductResponse;
-import org.example.shopping.product.ProductService;
 import org.example.shopping.users.User;
 import org.example.shopping.users.enums.OwnerStatus;
 import org.example.shopping.users.enums.RoleType;

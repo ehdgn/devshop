@@ -21,9 +21,6 @@ public class Owner {
 
     private String name;
 
-    // 추후 추가
-//    private String BRC;
-
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private OwnerStatus status;

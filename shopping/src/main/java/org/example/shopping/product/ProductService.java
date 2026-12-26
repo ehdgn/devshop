@@ -45,14 +45,6 @@ public class ProductService {
         return new ProductResponse.DetailDTO(getOwnedProduct(id, userId));
     }
 
-    public List<ProductResponse.ListDTO> findByCategoryId(Long categoryId) {
-        return productRepository.findByCategoryIdWithCategory(categoryId)
-                .stream()
-                .map(ProductResponse.ListDTO::new)
-                .toList();
-    }
-
-
     // 등록
     @Transactional
     public void save(ProductRequest.SaveDTO dto, Long userId, MultipartFile thumbnail) {
@@ -188,10 +180,6 @@ public class ProductService {
                 .stream()
                 .map(ProductResponse.MainCardDTO::new)
                 .toList();
-    }
-
-    public long getOwnerProductCount(Long ownerId) {
-        return productRepository.countByOwnerId(ownerId);
     }
 
     public List<ProductResponse.MainCardDTO> findByCategoryIdForMain(Long categoryId) {

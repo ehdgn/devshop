@@ -2,9 +2,7 @@ package org.example.shopping.users.user;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
-import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.example.shopping._core.errors.exception.Exception400;
 import org.example.shopping._core.utils.ValidationGroups;
 import org.example.shopping._core.utils.ValidationUtils;
 import org.example.shopping.users.OAuthService;
@@ -19,10 +17,8 @@ import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.io.UnsupportedEncodingException;
-import java.net.URLEncoder;
 
 
 @Controller
@@ -169,14 +165,4 @@ public class UserController {
         session.setAttribute("sessionUser", updateUser);
         return "redirect:/";
     }
-
-    // ---------------------------------------- //
-
-    // 로그인용 사용자 조회
-
-    // 유저 전체 조회(권한 포함)
-
-    // 유저 권한 부여
-
-    // 유저 권한 회수
 }

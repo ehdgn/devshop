@@ -12,7 +12,6 @@ import org.example.shopping.order.Order;
 import org.example.shopping.order.OrderRepository;
 import org.example.shopping.orderItem.OrderItem;
 import org.example.shopping.payment.Payment;
-import org.example.shopping.payment.PaymentRepository;
 import org.example.shopping.users.user.UserRepository;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;

@@ -197,9 +197,6 @@ public class ProductResponse {
         }
 
 
-        public String getThumbnailDisplayUrl() {
-            return getImagePath(this.thumbnailUrl);
-        }
     }
 
 

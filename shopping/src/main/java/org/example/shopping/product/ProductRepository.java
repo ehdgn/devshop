@@ -43,10 +43,6 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     @Query("SELECT p FROM Product p JOIN FETCH p.category WHERE p.status = :status")
     List<Product> findByStatusWithCategory(@Param("status") ProductStatus status);
 
-    // 카테고리별 조회
-    @Query("SELECT p FROM Product p JOIN FETCH p.category WHERE p.category.id = :categoryId")
-    List<Product> findByCategoryIdWithCategory(@Param("categoryId") Long categoryId);
-
     // Owner별 상품명 검색
     @Query("SELECT p FROM Product p JOIN FETCH p.category JOIN FETCH p.owner o " +
             "WHERE o.id = :ownerId AND p.productName LIKE %:keyword% ORDER BY p.createdAt DESC")
@@ -72,8 +68,6 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     List<Product> findOnSaleByCategory(@Param("status") ProductStatus status,
                                        @Param("categoryId") Long categoryId,
                                        @Param("ownerStatus") OwnerStatus ownerStatus);
-
-    long countByOwnerId(Long ownerId);
 
     // 입점사별 상품 수를 한 번에 센다 (입점사마다 count 쿼리를 따로 날리지 않게)
     @Query("SELECT p.owner.id, COUNT(p) FROM Product p GROUP BY p.owner.id")

@@ -91,12 +91,6 @@ public class Product {
         }
     }
 
-    // 상태 변경
-    public void updateStatus(ProductStatus status) {
-        this.status = status;
-    }
-
-
     public boolean isOwner(Long sessionUserId) {
         return this.owner.getUser().getId().equals(sessionUserId);
     }

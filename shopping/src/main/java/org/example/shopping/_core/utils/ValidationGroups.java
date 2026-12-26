@@ -8,7 +8,6 @@ public interface ValidationGroups {
      interface NotEmptyGroup {};
      interface PatternCheckGroup {};
      interface EmailCheckGroup {};
-     interface EtcCheckGroup {};
 
     // --- 회원가입 검증 순서 ---
     @GroupSequence({
